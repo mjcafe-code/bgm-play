@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.1 (prototype) · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.2 · 한 번에 한 플레이어만 연동 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -337,10 +337,30 @@ function applyVol(){
 function doPlay(){ ensureCtx(); var p=au.play(); if(p&&p.catch) p.catch(function(){}); }
 function toggle(){ if(au.paused) doPlay(); else au.pause(); }
 
-/* one-player-at-a-time bus */
+/* ---------- 한 번에 한 플레이어만 (one player at a time) ----------
+   1) 이 플레이어가 재생되면
+      · 부모 페이지(블로그)에 'cafe-bgm-play'를 보냄 → 스킨이 블로그 전체 BGM을 멈춤
+      · 같은 github.io에서 온 옆 iframe(포스트 BGM 플레이어 MT2, 다른 스테이지)의 소리를 직접 멈춤
+   2) 옆 iframe의 소리가 재생되면 이 플레이어가 스스로 멈춤
+   3) 'mj-pause-all' 메시지(스킨의 전체 BGM이 재생될 때)를 받으면 이 플레이어와 옆 iframe을 멈춤 */
 var bus=null; try{ bus=new BroadcastChannel('mj-audio-bus'); bus.onmessage=function(e){ if(e.data&&e.data.type==='mj-play'&&e.data.from!==ME&&!au.paused) au.pause(); }; }catch(e){}
-window.addEventListener('message',function(e){ var d=e.data; if(d&&d.type==='mj-play'&&d.from!==ME&&!au.paused) au.pause(); if(d&&d.type==='mj-pause-all'&&!au.paused) au.pause(); });
-function announce(){ var m={type:'mj-play',from:ME}; try{bus&&bus.postMessage(m)}catch(e){} try{parent.postMessage(m,'*')}catch(e){} }
+function siblingAudios(){
+  var out=[]; try{ var fr=parent.frames; for(var i=0;i<fr.length;i++){ var w=fr[i]; if(w===window) continue;
+    try{ var list=w.document.querySelectorAll('audio'); for(var j=0;j<list.length;j++) out.push(list[j]); }catch(e){} } }catch(e){}
+  return out;
+}
+function pauseSiblings(){ siblingAudios().forEach(function(a){ try{ if(!a.paused) a.pause(); }catch(e){} }); }
+function watchSiblings(){
+  siblingAudios().forEach(function(a){ if(a.__mjsWatch) return; a.__mjsWatch=1;
+    try{ a.addEventListener('play',function(){ if(!au.paused) au.pause(); }); }catch(e){} });
+}
+setInterval(watchSiblings,2000); setTimeout(watchSiblings,300);
+window.addEventListener('message',function(e){ var d=e.data; if(!d) return;
+  if(d.type==='mj-play'&&d.from!==ME&&!au.paused) au.pause();
+  if(d.type==='mj-pause-all'){ if(!au.paused) au.pause(); pauseSiblings(); } });
+function announce(){ var m={type:'mj-play',from:ME}; try{bus&&bus.postMessage(m)}catch(e){}
+  if(parent!==window){ try{parent.postMessage(m,'*')}catch(e){} try{parent.postMessage({type:'cafe-bgm-play'},'*')}catch(e){} }
+  pauseSiblings(); }
 
 /* ---------- events ---------- */
 au.addEventListener('play',function(){ root.classList.add('is-playing'); $('icPlay').innerHTML='<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>'; $('lcdState').textContent='▶ PLAY'; announce(); });
