@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +101,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mjs-label{font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;color:var(--accent)}
 .mjs-title{font-family:Cinzel,serif;font-size:21px;font-weight:700;line-height:1.25;margin-top:4px;color:#fbefd6}
 .mjs-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--accent);margin-top:2px}
+.mjs-genre{font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.mjs-genre:empty{display:none}
 .mjs-artist{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
 .mjs-note{font-size:13px;line-height:1.75;color:#e4d5bb;margin-top:8px}
 
@@ -233,6 +235,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <div class="mjs-label" id="iLabel"></div>
           <div class="mjs-title" id="iTitle"></div>
           <div class="mjs-sub" id="iSub"></div>
+          <div class="mjs-genre" id="iGenre"></div>
           <div class="mjs-artist" id="iArtist"></div>
           <div class="mjs-note" id="iNote"></div>
         </div>
@@ -333,7 +336,7 @@ function select(i,play){
   cur=(i+D.tracks.length)%D.tracks.length; var t=D.tracks[cur];
   if(srcs[cur]){ au.src=srcs[cur]; au.load(); } else au.removeAttribute('src');
   setArt(t.art);
-  $('iLabel').textContent=t.label||''; $('iTitle').textContent=t.title||''; $('iSub').textContent=t.subtitle||'';
+  $('iLabel').textContent=t.label||''; $('iTitle').textContent=t.title||''; $('iSub').textContent=t.subtitle||''; setGenre();
   $('iArtist').textContent=t.artist?('— '+t.artist):''; $('iNote').innerHTML=nl(t.note||'');
   $('lcdTrk').textContent='TRK '+('0'+(cur+1)).slice(-2)+'/'+('0'+D.tracks.length).slice(-2);
   [].forEach.call(document.querySelectorAll('.mjs-row'),function(r){
@@ -393,7 +396,9 @@ function announce(){ var m={type:'mj-play',from:ME}; try{bus&&bus.postMessage(m)
 au.addEventListener('play',function(){ root.classList.add('is-playing'); $('icPlay').innerHTML='<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>'; $('lcdState').textContent='▶ PLAY'; announce(); });
 au.addEventListener('pause',function(){ root.classList.remove('is-playing'); $('icPlay').innerHTML='<path d="M8 5v14l11-7z"/>'; $('lcdState').textContent='❚❚ PAUSE'; });
 au.addEventListener('timeupdate',updTime);
-au.addEventListener('loadedmetadata',function(){ durs[cur]=au.duration; $('d'+cur).textContent=fmt(au.duration); updTime(); });
+au.addEventListener('loadedmetadata',function(){ durs[cur]=au.duration; $('d'+cur).textContent=fmt(au.duration); setGenre(); updTime(); });
+/* 장르 · 곡 길이 줄 (genre가 있을 때만) */
+function setGenre(){ var t=D.tracks[cur],g=t.genre||'',d=durs[cur]||t.dur; $('iGenre').textContent=g?(g+(d?' · '+fmt(d):'')):''; }
 au.addEventListener('ended',function(){ if(mode==='one'){ au.currentTime=0; doPlay(); } else select(cur+1,true); });
 $('bPlay').onclick=toggle;
 $('bPrev').onclick=function(){ if(au.currentTime>3){ au.currentTime=0; } else select(cur-1,!au.paused); };
