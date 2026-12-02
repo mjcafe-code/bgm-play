@@ -2032,6 +2032,7 @@
     /* 모바일: 스킨이 "바깥을 눌렀다"고 알려 주면 패널 닫기 */
     window.addEventListener('message', function(e) {
       if (e.data && e.data.type === 'bgm-mobile-close' && state.mobilePanelOpen) setMobilePanel(false);
+      if (e.data && e.data.type === 'mj-pause-all' && !el.audio.paused) el.audio.pause();
     });
     postMobile(false);
 
