@@ -266,7 +266,7 @@ function code(){
 '<script>\n'+
 '(function () {\n'+
 '  if (window.__mjStageFit) return; window.__mjStageFit = 1;\n'+
-'  function frames() { return document.querySelectorAll(\'iframe.mjstage-frame\'); }\n'+
+'  function frames() { return [].filter.call(document.querySelectorAll(\'iframe\'), function (f) { return /\\/bgm-play\\/stage\\.html/.test(f.getAttribute(\'src\') || f.src || \'\'); }); }\n'+
 '  function fit() {\n'+
 '    frames().forEach(function (f) {\n'+
 '      f.style.setProperty(\'width\', \'100%\', \'important\');\n'+
