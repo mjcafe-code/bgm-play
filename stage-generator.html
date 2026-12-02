@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MJ Stage Player Generator</title>
+<!--
+  ════════════════════════════════════════════════════════════
+  MJ Stage Player Generator v1.0
+  · 본문 속 가로형 플레이어(stage.html)의 곡 목록(JSON)과 티스토리 삽입 코드를 만듭니다.
+  · bgm-play 저장소 맨 위(stage.html 옆)에 두고 github.io 주소로 열어야
+    mp3 파형·길이 계산과 미리보기가 동작합니다.
+      https://mjcafe-code.github.io/bgm-play/stage-generator.html
+  · 기존 BGM(MT2) 생성기와는 별개의 파일입니다.
+  사용 순서
+    1) 목록 이름(예: curtaincall-bhg)과 폴더를 정한다 → 깃허브 stage/목록이름/ 에 mp3·그림을 올린다
+    2) 무대 설정(커튼·테마·문구)과 곡 정보를 채운다
+    3) [파일 확인] → [파형·길이 계산] → 미리보기로 확인
+    4) JSON 내려받기 → 깃허브 stage/ 폴더에 올린다
+    5) 티스토리 코드 복사 → 포스트 HTML 모드에 붙인다
+  ════════════════════════════════════════════════════════════
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf6f0;--coffee:#6b4226;--espresso:#3b1f0e;--latte:#c4956a;--mist:#e8ddd0;--wine:#7a1d22;--gold:#c9a45c;--ok:#2f7a4a;--bad:#b23a2a;--shadow:rgba(59,31,14,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--espresso);font-family:'Lato','Noto Sans KR',sans-serif;font-size:14px;line-height:1.6}
+header{padding:26px 24px 18px;text-align:center;background:linear-gradient(180deg,#2b1912,#170d09);color:#f3e6cf}
+header h1{margin:0;font-family:'Playfair Display',serif;font-weight:600;font-size:24px;letter-spacing:.06em}
+header h1 small{display:block;font-family:'Lato',sans-serif;font-size:11px;letter-spacing:.32em;color:var(--gold);margin-bottom:4px}
+header p{margin:6px 0 0;font-size:12.5px;color:#cdb89a}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;max-width:1440px;margin:0 auto;padding:20px}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--mist);border-radius:12px;box-shadow:0 2px 10px var(--shadow);padding:18px 20px;margin-bottom:18px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--coffee)}
+.card-title .n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--coffee);color:#fff;font-family:'Lato',sans-serif;font-size:11px}
+.hint{font-size:12px;color:#8a6f58;margin:-4px 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 14px}
+@media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--latte);margin-bottom:3px}
+input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--mist);border-radius:8px;background:#fffdf9;font:inherit;font-size:13.5px;color:var(--espresso);outline:none;transition:border-color .2s}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--coffee)}
+textarea{min-height:70px;resize:vertical}
+.btn{appearance:none;border:1px solid var(--coffee);background:var(--coffee);color:#fff;padding:8px 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{background:var(--espresso)}
+.btn.ghost{background:#fff;color:var(--coffee)}
+.btn.ghost:hover{background:#f6eee5}
+.btn.wine{background:var(--wine);border-color:var(--wine)}
+.btn.sm{padding:4px 9px;font-size:12px;font-weight:400}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.curtains{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0 10px}
+.ct{position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:#eee;aspect-ratio:16/9}
+.ct img{width:100%;height:100%;object-fit:cover;display:block}
+.ct span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.ct.on{border-color:var(--wine);box-shadow:0 0 0 2px #fff inset}
+.ct.none{display:grid;place-items:center;font-size:12px;color:#7a6a5a;background:repeating-linear-gradient(135deg,#faf6f0 0 10px,#f1e8dc 10px 20px)}
+.themes{display:flex;gap:8px}
+.th{flex:1;padding:10px;border:2px solid var(--mist);border-radius:10px;cursor:pointer;text-align:center;font-size:12.5px}
+.th b{display:block;height:26px;border-radius:6px;margin-bottom:6px}
+.th.on{border-color:var(--wine)}
+.th-theater b{background:linear-gradient(90deg,#2b1912 0 40%,#c9a45c 40% 60%,#ffb547 60%)}
+.th-classic b{background:linear-gradient(90deg,#2a2a2c 0 40%,#c9c9cb 40% 60%,#e9b25c 60%)}
+.track{border:1px solid var(--mist);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#fffdf9}
+.track-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.track-no{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--wine)}
+.track-head .sp{flex:1}
+.track canvas{display:block;width:100%;height:34px;margin-top:8px;border-radius:6px;background:#1d120d}
+.stat{font-size:12px;margin-top:6px;color:#8a6f58}
+.stat .ok{color:var(--ok);font-weight:700}.stat .bad{color:var(--bad);font-weight:700}
+.prev-wrap{position:sticky;top:12px}
+.prev{width:100%;border:0;display:block;height:520px;border-radius:12px;background:#f3ece2}
+.out{width:100%;min-height:120px;font-family:Consolas,'Courier New',monospace;font-size:12px;line-height:1.5;background:#1f1712;color:#f3e6cf;border:0;border-radius:8px;padding:10px}
+.msg{font-size:12.5px;padding:8px 12px;border-radius:8px;background:#f6eee5;color:var(--coffee);margin-top:8px;display:none}
+.msg.show{display:block}
+.steps{margin:0;padding-left:18px;font-size:12.5px;color:#6b5646}
+.steps li{margin-bottom:3px}
+code{background:#f3ece2;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>MJ MUSIC STUDIO</small>Stage Player Generator</h1>
+  <p>본문 속 가로형 플레이어(커튼콜 · 앙코르 · 축하송 · 위로송 …)의 곡 목록과 티스토리 코드를 만듭니다</p>
+</header>
+
+<div class="wrap">
+<!-- ════════════ 왼쪽: 입력 ════════════ -->
+<div>
+  <div class="card">
+    <div class="card-title"><span><span class="n">1</span>목록 이름과 폴더</span></div>
+    <p class="hint">목록 이름은 영문 소문자·숫자·하이픈만. 곡 파일과 그림은 깃허브 <code>stage/목록이름/</code> 폴더에 올립니다.</p>
+    <div class="grid2">
+      <div><label>목록 이름 (JSON 파일 이름)</label><input type="text" id="listId" placeholder="curtaincall-bhg"></div>
+      <div><label>파일 폴더</label><input type="text" id="folder" placeholder="stage/curtaincall-bhg/"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="bLoad">이미 올린 목록 불러오기</button>
+      <button class="btn ghost sm" id="bNew">새로 시작</button>
+      <span class="hint" style="margin:0">불러오기: <code>stage/목록이름.json</code>을 읽어 와 고칠 수 있습니다</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span><span class="n">2</span>무대 설정</span></div>
+    <label>커튼 (첫 화면)</label>
+    <div class="curtains" id="curtains"></div>
+    <div id="customWrap" style="display:none;margin-bottom:10px"><label>커튼 그림 주소 (파일 이름 또는 전체 URL)</label><input type="text" id="curtainCustom" placeholder="stage/curtains/curtain-xxx.jpg"></div>
+    <div class="grid2">
+      <div><label>커튼 안내 문구 (한글)</label><input type="text" id="hint" placeholder="커튼을 눌러 주세요"></div>
+      <div><label>커튼 안내 문구 (영문)</label><input type="text" id="hintEn" placeholder="Open the curtain"></div>
+    </div>
+    <label style="margin-top:12px">테마</label>
+    <div class="themes" id="themes">
+      <div class="th th-theater" data-v="theater"><b></b>Theater · 월넛과 금빛</div>
+      <div class="th th-classic" data-v="classic"><b></b>Classic · 차콜과 은빛</div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div><label>명판 문구 (오른쪽)</label><input type="text" id="plate" placeholder="The Curtain Call · A Special Encore"></div>
+      <div><label>곡 목록 제목</label><input type="text" id="listTitle" placeholder="ENCORE PROGRAMME"></div>
+      <div><label>아래쪽 문구</label><input type="text" id="footer" placeholder="MJ Music Studio & Production"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span><span class="n">3</span>곡 정보</span><button class="btn sm" id="bAdd">+ 곡 추가</button></div>
+    <p class="hint">mp3·그림 칸에는 파일 이름만 쓰면 위 폴더가 앞에 붙습니다. 다른 곳의 파일은 전체 주소를 쓰세요. 그림은 가로형·세로형 모두 됩니다.</p>
+    <div id="tracks"></div>
+    <div class="row">
+      <button class="btn ghost" id="bCheck">파일 확인</button>
+      <button class="btn wine" id="bPeaks">파형 · 길이 계산</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<!-- ════════════ 오른쪽: 미리보기 · 결과 ════════════ -->
+<div class="prev-wrap">
+  <div class="card">
+    <div class="card-title"><span><span class="n">4</span>미리보기</span><button class="btn ghost sm" id="bPrev">미리보기 새로고침</button></div>
+    <iframe class="prev" id="prev" title="미리보기"></iframe>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span><span class="n">5</span>JSON (곡 목록 파일)</span>
+      <span class="row"><button class="btn ghost sm" id="bCopyJson">복사</button><button class="btn sm" id="bDownJson">내려받기</button></span></div>
+    <p class="hint">내려받은 <code id="jsonName">목록이름.json</code>을 깃허브 <code>stage/</code> 폴더에 올리세요. 같은 이름이면 덮어쓰기.</p>
+    <textarea class="out" id="outJson" readonly></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span><span class="n">6</span>티스토리 삽입 코드</span><button class="btn sm" id="bCopyCode">복사</button></div>
+    <p class="hint">포스트 HTML 모드에서 넣고 싶은 자리에 붙입니다. 높이 자동 조절 코드가 함께 들어 있습니다.</p>
+    <textarea class="out" id="outCode" readonly style="min-height:170px"></textarea>
+    <ol class="steps" style="margin-top:10px">
+      <li>mp3 · 그림을 <code>stage/목록이름/</code>에 올린다</li>
+      <li>JSON을 <code>stage/</code>에 올린다 (1~2분 뒤 반영)</li>
+      <li>삽입 코드를 포스트에 붙인다</li>
+    </ol>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var BASE=new URL('.',location.href).href;          /* …/bgm-play/ */
+var KEY='mj-stage-gen-v1';
+var CURTAINS=[
+  ['red','진홍'],['blue','로열 블루'],['green','에메랄드'],['goose','줄기러기'],
+  ['winter','겨울 무대'],['christmas','크리스마스'],['neon','네온']
+];
+var S=null;
+
+function blank(){ return {id:'',folder:'',curtain:'red',curtainCustom:'',hint:'커튼을 눌러 주세요',hintEn:'Open the curtain',theme:'theater',
+  plate:'The Curtain Call · A Special Encore',listTitle:'ENCORE PROGRAMME',footer:'MJ Music Studio & Production',tracks:[newTrack()]}; }
+function newTrack(){ return {label:'',title:'',subtitle:'',artist:'MJcafe',note:'',src:'',art:'',dur:0,peaks:null}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function restore(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.tracks) return s; }catch(e){} return blank(); }
+function msg(t,ok){ var m=$('msg'); m.innerHTML=t; m.classList.add('show'); m.style.color=ok===false?'var(--bad)':''; }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+/* 경로: 파일 이름만 쓰면 폴더를 붙임 */
+function folder(){ var f=(S.folder||('stage/'+(S.id||'')+'/')).trim(); if(f&&!/\/$/.test(f)) f+='/'; return f; }
+function path(v){ v=(v||'').trim(); if(!v) return ''; if(/^https?:\/\//.test(v)||v.indexOf('/')>=0) return v; return folder()+v; }
+function abs(v){ return new URL(path(v),BASE).href; }
+function curtainPath(){ if(S.curtain==='none') return ''; if(S.curtain==='custom') return path(S.curtainCustom)||''; return 'stage/curtains/curtain-'+S.curtain+'.jpg'; }
+
+/* ---------- 화면 그리기 ---------- */
+function bindField(id,key){ var el=$(id); el.value=S[key]||''; el.oninput=function(){ S[key]=el.value; if(key==='id'&&!$('folder').dataset.touched){ S.folder=''; $('folder').value=''; } changed(); }; }
+function renderCurtains(){
+  var h='<div class="ct none'+(S.curtain==='none'?' on':'')+'" data-v="none">커튼 없이<br>바로 플레이어</div>';
+  CURTAINS.forEach(function(c){ h+='<div class="ct'+(S.curtain===c[0]?' on':'')+'" data-v="'+c[0]+'"><img src="'+BASE+'stage/curtains/curtain-'+c[0]+'.jpg" alt="" loading="lazy"><span>'+c[1]+'</span></div>'; });
+  h+='<div class="ct none'+(S.curtain==='custom'?' on':'')+'" data-v="custom">직접 입력</div>';
+  $('curtains').innerHTML=h;
+  [].forEach.call($('curtains').children,function(el){ el.onclick=function(){ S.curtain=el.dataset.v; renderCurtains(); changed(); }; });
+  $('customWrap').style.display=S.curtain==='custom'?'block':'none';
+}
+function renderThemes(){ [].forEach.call($('themes').children,function(el){ el.classList.toggle('on',el.dataset.v===S.theme); el.onclick=function(){ S.theme=el.dataset.v; renderThemes(); changed(); }; }); }
+function renderTracks(){
+  var h='';
+  S.tracks.forEach(function(t,i){
+    h+='<div class="track" data-i="'+i+'"><div class="track-head"><span class="track-no">TRACK '+('0'+(i+1)).slice(-2)+'</span><span class="sp"></span>'+
+      '<button class="btn ghost sm" data-a="up">↑</button><button class="btn ghost sm" data-a="down">↓</button><button class="btn ghost sm" data-a="dup">복제</button><button class="btn ghost sm" data-a="del">삭제</button></div>'+
+      '<div class="grid2">'+
+      f('label','라벨 (작게, 위쪽)','ENCORE 01 · C-1',t)+f('title','곡 제목','No Sky Is Strange',t)+
+      f('subtitle','서브타이틀','The Joy of Singing Together',t)+f('artist','음악가','MJcafe',t)+
+      f('src','mp3 파일','encore01.mp3',t)+f('art','앨범아트 (가로·세로 모두 가능)','encore01.jpg',t)+
+      '</div><div style="margin-top:10px"><label>소개글 (줄바꿈 그대로 표시)</label><textarea data-k="note" placeholder="한국어 한 줄&#10;English line">'+esc(t.note)+'</textarea></div>'+
+      '<canvas data-w="'+i+'"></canvas><div class="stat" id="st'+i+'">'+stat(t)+'</div></div>';
+  });
+  $('tracks').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('.track'),function(box){
+    var i=+box.dataset.i;
+    [].forEach.call(box.querySelectorAll('[data-k]'),function(el){ el.oninput=function(){ var k=el.dataset.k; S.tracks[i][k]=el.value; if(k==='src'){ S.tracks[i].dur=0; S.tracks[i].peaks=null; $('st'+i).innerHTML=stat(S.tracks[i]); drawMini(i); } changed(); }; });
+    [].forEach.call(box.querySelectorAll('[data-a]'),function(b){ b.onclick=function(){ act(b.dataset.a,i); }; });
+    drawMini(i);
+  });
+}
+function f(k,lab,ph,t){ return '<div><label>'+lab+'</label><input type="text" data-k="'+k+'" placeholder="'+esc(ph)+'" value="'+esc(t[k])+'"></div>'; }
+function stat(t){ return t.peaks?('<span class="ok">✓ 파형 준비됨</span> · 길이 '+fmt(t.dur)):'파형 없음 — [파형 · 길이 계산]을 누르세요 (없어도 재생은 됩니다)'; }
+function fmt(s){ s=Math.round(s||0); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+function act(a,i){
+  var T=S.tracks;
+  if(a==='up'&&i>0){ var x=T[i-1];T[i-1]=T[i];T[i]=x; }
+  if(a==='down'&&i<T.length-1){ var y=T[i+1];T[i+1]=T[i];T[i]=y; }
+  if(a==='dup') T.splice(i+1,0,JSON.parse(JSON.stringify(T[i])));
+  if(a==='del'){ if(T.length===1){ T[0]=newTrack(); } else T.splice(i,1); }
+  renderTracks(); changed();
+}
+function drawMini(i){
+  var c=document.querySelector('canvas[data-w="'+i+'"]'); if(!c) return;
+  var w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1; c.width=w*d; c.height=h*d;
+  var g=c.getContext('2d'); g.scale(d,d); g.clearRect(0,0,w,h);
+  var pk=S.tracks[i].peaks; var n=Math.floor(w/4);
+  for(var k=0;k<n;k++){ var v=pk?pk[Math.floor(k/n*pk.length)]:.08; var bh=Math.max(2,v*(h-6)); g.fillStyle=pk?'#e2b866':'rgba(243,230,207,.2)'; g.fillRect(k*4,(h-bh)/2,3,bh); }
+}
+
+/* ---------- 결과 만들기 ---------- */
+function data(){
+  var d={version:1,plate:S.plate,listTitle:S.listTitle,footer:S.footer,theme:S.theme};
+  var cp=curtainPath(); if(cp) d.curtain={image:cp,hint:S.hint,hintEn:S.hintEn};
+  d.tracks=S.tracks.filter(function(t){return t.src||t.title;}).map(function(t){
+    var o={label:t.label,title:t.title,subtitle:t.subtitle,artist:t.artist,note:t.note,src:path(t.src),art:path(t.art)};
+    if(t.dur) o.dur=Math.round(t.dur*10)/10; if(t.peaks) o.peaks=t.peaks; return o;
+  });
+  return d;
+}
+function jsonText(){
+  var d=data();
+  /* peaks는 한 줄로, 나머지는 읽기 좋게 */
+  var s=JSON.stringify(d,function(k,v){ return k==='peaks'?'@@P'+JSON.stringify(v)+'@@':v; },2);
+  return s.replace(/"@@P(\[.*?\])@@"/g,'$1');
+}
+function code(){
+  var id=(S.id||'my-stage').trim();
+  var src=BASE+'stage.html?list='+encodeURIComponent(id)+'&amp;id='+encodeURIComponent(id);
+  var ratio=S.curtain==='none'?0.75:0.5625;
+  return '<!-- MJ Stage Player · '+id+' -->\n'+
+'<div class="mjstage-wrap" style="width:100%;max-width:980px;margin:0 auto;">\n'+
+'<iframe class="mjstage-frame" src="'+src+'" width="100%" height="540" title="MJ Stage Player" allow="autoplay" scrolling="no" frameborder="0" data-ratio="'+ratio+'" style="display:block;width:100%;height:540px;border:0;overflow:hidden;"></iframe>\n'+
+'</div>\n'+
+'<script>\n'+
+'(function () {\n'+
+'  if (window.__mjStageFit) return; window.__mjStageFit = 1;\n'+
+'  function frames() { return document.querySelectorAll(\'iframe.mjstage-frame\'); }\n'+
+'  function fit() {\n'+
+'    frames().forEach(function (f) {\n'+
+'      f.style.setProperty(\'width\', \'100%\', \'important\');\n'+
+'      if (!f.getAttribute(\'data-h\')) f.style.setProperty(\'height\', Math.round(f.clientWidth * (+f.getAttribute(\'data-ratio\') || 0.5625)) + 4 + \'px\', \'important\');\n'+
+'    });\n'+
+'  }\n'+
+'  window.addEventListener(\'message\', function (e) {\n'+
+'    var d = e.data; if (!d || d.type !== \'mjstage-height\' || !d.h) return;\n'+
+'    frames().forEach(function (f) {\n'+
+'      if (f.contentWindow === e.source) { f.style.setProperty(\'height\', d.h + \'px\', \'important\'); f.setAttribute(\'data-h\', d.h); }\n'+
+'    });\n'+
+'  });\n'+
+'  if (document.readyState === \'loading\') document.addEventListener(\'DOMContentLoaded\', fit); else fit();\n'+
+'  window.addEventListener(\'resize\', fit);\n'+
+'})();\n'+
+'<\/script>';
+}
+var tPrev=null;
+var booting=true;
+function changed(){
+  save();
+  $('outJson').value=jsonText();
+  $('outCode').value=code();
+  $('jsonName').textContent=(S.id||'목록이름')+'.json';
+  if(!booting){ clearTimeout(tPrev); tPrev=setTimeout(sendPreview,800); }
+}
+
+/* ---------- 미리보기 ---------- */
+var prevReady=false;
+function reloadPreview(){ prevReady=false; $('prev').src=BASE+'stage.html?preview=1&theme='+S.theme+'&t='+Date.now(); }
+function sendPreview(){ if(prevReady) reloadPreview(); }
+window.addEventListener('message',function(e){
+  if(e.origin!==location.origin||!e.data) return;
+  if(e.data.type==='mjstage-ready'&&e.source===$('prev').contentWindow){ prevReady=true; var pd=data(); if(!pd.tracks.length) pd.tracks=[{label:'TRACK 01',title:'곡 제목',subtitle:'서브타이틀',artist:'MJcafe',note:'곡 정보를 채우면 여기에 나타납니다.',src:'',art:''}]; e.source.postMessage({type:'mjstage-data',data:pd},location.origin); }
+  if(e.data.type==='mjstage-height'&&e.source===$('prev').contentWindow) $('prev').style.height=Math.max(260,e.data.h)+'px';
+});
+$('bPrev').onclick=reloadPreview;
+
+/* ---------- 파일 확인 · 파형 계산 ---------- */
+function head(u){ return fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok;}).catch(function(){return false;}); }
+$('bCheck').onclick=function(){
+  var jobs=[],res=[];
+  var cp=curtainPath(); if(cp) jobs.push(['커튼',cp]);
+  S.tracks.forEach(function(t,i){ if(t.src) jobs.push(['TRACK '+(i+1)+' mp3',t.src]); if(t.art) jobs.push(['TRACK '+(i+1)+' 그림',t.art]); });
+  msg('확인 중…');
+  Promise.all(jobs.map(function(j){ return head(new URL(j[0]==='커튼'?j[1]:path(j[1]),BASE).href).then(function(ok){ res.push((ok?'<span style="color:var(--ok)">✓</span> ':'<span style="color:var(--bad)">✗</span> ')+j[0]+' — <code>'+esc(j[0]==='커튼'?j[1]:path(j[1]))+'</code>'); return ok; }); }))
+  .then(function(oks){ var bad=oks.filter(function(x){return !x}).length;
+    msg((bad?'<b>찾지 못한 파일 '+bad+'개</b> — 이름·폴더를 확인하거나, 방금 올렸다면 1~2분 뒤 다시 확인하세요.<br>':'<b>모든 파일을 찾았습니다.</b><br>')+res.join('<br>'),!bad); });
+};
+function peaksOf(buf){
+  var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext, oc=new OC(1,2,44100);
+  return new Promise(function(res,rej){ oc.decodeAudioData(buf,res,rej); }).then(function(ab){
+    var ch=ab.getChannelData(0),N=200,step=Math.floor(ch.length/N),out=[],mx=0;
+    for(var k=0;k<N;k++){ var s=0,c=0,a=k*step; for(var j=0;j<step;j+=16){ var v=ch[a+j]; s+=v*v; c++; } var r=Math.sqrt(s/c); out.push(r); if(r>mx) mx=r; }
+    return {dur:ab.duration,peaks:out.map(function(v){return Math.round(v/(mx||1)*100)/100;})};
+  });
+}
+$('bPeaks').onclick=function(){
+  var b=$('bPeaks'); b.disabled=true;
+  var list=S.tracks.map(function(t,i){return i;}).filter(function(i){return S.tracks[i].src;});
+  var done=0;
+  var next=function(){
+    if(!list.length){ b.disabled=false; msg('<b>파형 · 길이 계산 완료</b> ('+done+'곡). 아래 JSON에 들어갔습니다.'); renderTracks(); changed(); reloadPreview(); return; }
+    var i=list.shift(), t=S.tracks[i];
+    msg('TRACK '+(i+1)+' 계산 중… (곡 하나에 몇 초 걸립니다)');
+    fetch(abs(t.src),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('파일을 찾지 못함 ('+r.status+')'); return r.arrayBuffer(); })
+      .then(peaksOf).then(function(p){ t.dur=p.dur; t.peaks=p.peaks; done++; $('st'+i).innerHTML=stat(t); drawMini(i); next(); })
+      .catch(function(e){ $('st'+i).innerHTML='<span class="bad">✗ '+esc(e.message||e)+'</span>'; next(); });
+  };
+  next();
+};
+
+/* ---------- 불러오기 · 새로 시작 ---------- */
+$('bLoad').onclick=function(){
+  var id=($('listId').value||'').trim(); if(!id){ msg('목록 이름을 먼저 쓰세요.',false); return; }
+  fetch(BASE+'stage/'+id+'.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+    var fo='stage/'+id+'/';
+    var strip=function(p){ return p&&p.indexOf(fo)===0?p.slice(fo.length):(p||''); };
+    var cimg=d.curtain&&d.curtain.image||''; var m=cimg.match(/^stage\/curtains\/curtain-([a-z0-9-]+)\.jpg$/);
+    S={id:id,folder:'',curtain:!cimg?'none':(m&&CURTAINS.some(function(c){return c[0]===m[1]})?m[1]:'custom'),curtainCustom:m?'':cimg,
+       hint:(d.curtain&&d.curtain.hint)||'',hintEn:(d.curtain&&d.curtain.hintEn)||'',theme:d.theme||'theater',
+       plate:d.plate||'',listTitle:d.listTitle||'',footer:d.footer||'',
+       tracks:(d.tracks||[]).map(function(t){ return {label:t.label||'',title:t.title||'',subtitle:t.subtitle||'',artist:t.artist||'',note:t.note||'',src:strip(t.src),art:strip(t.art),dur:t.dur||0,peaks:t.peaks||null}; })};
+    if(!S.tracks.length) S.tracks=[newTrack()];
+    renderAll(); reloadPreview(); msg('<b>'+esc(id)+'.json</b>을 불러왔습니다. 고친 뒤 다시 내려받아 덮어쓰세요.');
+  }).catch(function(e){ msg('불러오지 못했습니다 ('+esc(e.message||e)+'). 이름을 확인하거나, 올린 지 얼마 안 됐다면 1~2분 뒤 다시 해 보세요.',false); });
+};
+$('bNew').onclick=function(){ if(!confirmNew()) return; S=blank(); renderAll(); reloadPreview(); };
+function confirmNew(){ return window.confirm('지금 입력한 내용을 지우고 새로 시작할까요?'); }
+
+/* ---------- 복사 · 내려받기 ---------- */
+function copy(id,btn){ var t=$(id); t.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(function(){ flash(btn); }).catch(function(){ if(ok) flash(btn); }); else if(ok) flash(btn); }
+function flash(b){ var o=b.textContent; b.textContent='복사됨 ✓'; setTimeout(function(){ b.textContent=o; },1400); }
+$('bCopyJson').onclick=function(){ copy('outJson',this); };
+$('bCopyCode').onclick=function(){ copy('outCode',this); };
+$('bDownJson').onclick=function(){
+  var id=(S.id||'').trim(); if(!/^[a-z0-9-]+$/.test(id)){ msg('목록 이름은 영문 소문자·숫자·하이픈만 써 주세요.',false); return; }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([jsonText()],{type:'application/json'})); a.download=id+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+};
+$('bAdd').onclick=function(){ var t=newTrack(); var last=S.tracks[S.tracks.length-1]; if(last){ t.artist=last.artist; t.title=last.title; } S.tracks.push(t); renderTracks(); changed(); };
+
+function renderAll(){
+  bindField('listId','id'); bindField('folder','folder'); bindField('curtainCustom','curtainCustom');
+  bindField('hint','hint'); bindField('hintEn','hintEn'); bindField('plate','plate'); bindField('listTitle','listTitle'); bindField('footer','footer');
+  $('folder').placeholder='stage/'+(S.id||'목록이름')+'/';
+  $('folder').addEventListener('input',function(){ this.dataset.touched=1; });
+  renderCurtains(); renderThemes(); renderTracks(); changed();
+}
+S=restore(); renderAll(); booting=false; reloadPreview();
+window.addEventListener('resize',function(){ S.tracks.forEach(function(t,i){ drawMini(i); }); });
+})();
+</script>
+</body>
+</html>

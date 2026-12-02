@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.2 · 한 번에 한 플레이어만 연동 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -153,6 +153,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mjs.is-opening .mjs-glow{opacity:1}
 .mjs.is-open .mjs-curtain{display:none}
 
+/* ---------- Classic 테마 (차콜 · 은빛 명판 · 호박색 LCD) ---------- */
+.mjs.theme-classic{--trim:#b9b9b9;--trim2:#6d6d6d;--accent:#e9b25c;--muted:#b4ab9f;--faint:#857e74;--panel:#1b1b1d;--row:#212124;--row-on:#2f2c28}
+.mjs.theme-classic .mjs-cab{background:
+   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+   linear-gradient(160deg,#323235,#18181a);
+  box-shadow:0 0 0 1px #5d5d60,0 0 0 3px #0b0b0c,0 0 0 4px rgba(190,190,190,.35),0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.mjs.theme-classic .mjs-plate{background:linear-gradient(180deg,#e9e9ea,#b8b8ba 48%,#a3a3a6 52%,#d4d4d6)}
+.mjs.theme-classic .mjs-brand{color:#26262a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.mjs.theme-classic .mjs-brand-sub,.mjs.theme-classic .mjs-onair{color:#3a3a3e}
+.mjs.theme-classic .mjs-screw{background:radial-gradient(circle at 35% 35%,#fff,#7c7c80)}
+.mjs.theme-classic .mjs-art{box-shadow:0 0 0 1px rgba(200,200,200,.4),inset 0 0 30px rgba(0,0,0,.5)}
+.mjs.theme-classic .mjs-lcd{box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 0 0 1px #000,0 0 0 2px rgba(190,190,190,.3)}
+.mjs.theme-classic .mjs-btn.play{color:#2a1a08;background:radial-gradient(circle at 35% 28%,#fff3d6,#e9b25c 50%,#9b6a1e);box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.35),0 0 0 4px rgba(200,200,200,.45),inset 0 -3px 4px rgba(0,0,0,.25),inset 0 1px 1px #fff}
+.mjs.theme-classic .mjs-info{border-color:rgba(200,200,200,.15)}
+.mjs.theme-classic .mjs-title{color:#f4efe6}
+.mjs.theme-classic .mjs-list{box-shadow:inset 0 1px 4px rgba(0,0,0,.6),0 0 0 1px rgba(200,200,200,.18)}
+.mjs.theme-classic .mjs-list-head{border-color:rgba(200,200,200,.15)}
+.mjs.theme-classic .mjs-mode button.is-on{background:linear-gradient(180deg,#f2f2f3,#bdbdc0)}
+.mjs.theme-classic .mjs-row:hover{background:#28282b}
+
 @media (prefers-reduced-motion:reduce){.mjs-row.is-on .mjs-rt-in{animation:none;padding-left:0}.mjs-hint{animation:none}}
 /* narrow */
 .mjs.is-narrow .mjs-cab{padding:10px;border-radius:14px}
@@ -243,6 +263,11 @@ var qs=new URLSearchParams(location.search);
 /* ---------- data ---------- */
 function load(){
   if(window.MJ_STAGE_DATA) return Promise.resolve(window.MJ_STAGE_DATA);
+  /* 생성기 미리보기: ?preview=1 이면 부모(생성기)가 보내 주는 데이터를 기다림 */
+  if(qs.get('preview')) return new Promise(function(res){
+    window.addEventListener('message',function(e){ if(e.data&&e.data.type==='mjstage-data'&&e.origin===location.origin) res(e.data.data); });
+    try{ parent.postMessage({type:'mjstage-ready'},location.origin); }catch(e){}
+  });
   var list=qs.get('list'); if(!list) return Promise.reject('no list');
   var url=/^https?:/.test(list)?list:('stage/'+list+'.json');
   return fetch(url,{cache:'no-cache'}).then(function(r){return r.json()});
@@ -268,9 +293,10 @@ function postH(){ try{ parent.postMessage({type:'mjstage-height',id:qs.get('id')
 
 /* ---------- build ---------- */
 function build(){
+  var th=qs.get('theme')||D.theme||'theater'; root.classList.add('theme-'+th);
   $('plateSub').textContent=D.plate||'';
   $('listTitle').textContent=D.listTitle||'PROGRAMME';
-  $('listCount').textContent=D.tracks.length+' TRACKS';
+  $('listCount').textContent=D.tracks.length+(D.tracks.length===1?' TRACK':' TRACKS');
   if(D.footer) $('footL').textContent=D.footer;
   var h='';
   D.tracks.forEach(function(t,i){
@@ -291,6 +317,7 @@ function build(){
 /* ---------- track ---------- */
 var front='artA';
 function setArt(src){
+  if(!src) return;
   var a=$(front),b=$(front==='artA'?'artB':'artA');
   var img=new Image();
   img.onload=function(){
@@ -304,7 +331,7 @@ function setArt(src){
 }
 function select(i,play){
   cur=(i+D.tracks.length)%D.tracks.length; var t=D.tracks[cur];
-  au.src=srcs[cur]; au.load();
+  if(srcs[cur]){ au.src=srcs[cur]; au.load(); } else au.removeAttribute('src');
   setArt(t.art);
   $('iLabel').textContent=t.label||''; $('iTitle').textContent=t.title||''; $('iSub').textContent=t.subtitle||'';
   $('iArtist').textContent=t.artist?('— '+t.artist):''; $('iNote').innerHTML=nl(t.note||'');
@@ -402,6 +429,7 @@ $('curtain').onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventD
 var wave=$('wave'),hoverX=-1;
 function computePeaks(i){
   if(D.tracks[i].peaks){ peaks[i]=D.tracks[i].peaks; return Promise.resolve(); }
+  if(!srcs[i]) return Promise.resolve();
   return fetch(srcs[i]).then(function(r){return r.arrayBuffer()}).then(function(buf){
     var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext; var oc=new OC(1,2,44100);
     return new Promise(function(res,rej){ oc.decodeAudioData(buf,res,rej); });
@@ -461,7 +489,7 @@ function drawSpec(){
 
 /* ---------- init ---------- */
 load().then(function(data){
-  D=data;
+  D=data; if(!D||!D.tracks||!D.tracks.length) throw '곡이 없습니다';
   return Promise.all(D.tracks.map(function(t){return toBlob(t.src)})).then(function(s){
     srcs=s;
     return Promise.all([toBlob(D.curtain&&D.curtain.image)].concat(D.tracks.map(function(t){return toBlob(t.art)})));
