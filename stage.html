@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJ Stage Player</title>
+<!-- MJ Stage Player v0.1 (prototype) · MJ Music Studio · © MJ Coffee Science -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wood1:#2b1912;--wood2:#170d09;--trim:#c9a45c;--trim2:#8a6a32;
+  --lcd-bg:#160d05;--lcd:#ffb547;--lcd-dim:rgba(255,181,71,.12);
+  --ink:#f3e6cf;--muted:#bfa98a;--faint:#8c7a62;--accent:#e2b866;--red:#9e1b22;
+  --panel:#1d120d;--row:#24160f;--row-on:#3a2416;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:'Noto Serif KR',serif;color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mjs{position:relative;max-width:1100px;margin:0 auto}
+
+/* ---------- cabinet ---------- */
+.mjs-cab{position:relative;border-radius:18px;padding:14px;
+  background:
+   repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),
+   repeating-linear-gradient(88deg,rgba(0,0,0,.12) 0 1px,transparent 1px 11px),
+   linear-gradient(160deg,var(--wood1),var(--wood2));
+  box-shadow:0 0 0 1px var(--trim2),0 0 0 3px #0c0705,0 0 0 4px rgba(201,164,92,.45),0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.mjs.is-closed .mjs-cab{max-height:var(--ch);overflow:hidden}
+.mjs.is-opening .mjs-cab{overflow:hidden;transition:max-height 1.3s cubic-bezier(.6,0,.2,1) .5s}
+
+/* nameplate */
+.mjs-plate{display:flex;align-items:center;gap:12px;padding:8px 14px;margin-bottom:12px;border-radius:9px;
+  background:linear-gradient(180deg,#d9b872,#a8833f 48%,#8f6c2f 52%,#c29c55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.4)}
+.mjs-screw{width:9px;height:9px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#f4e2b0,#7a5a26);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.mjs-brand{font-family:Cinzel,serif;font-weight:700;letter-spacing:.32em;font-size:14px;color:#3a2410;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.mjs-brand-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#4a3015;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjs-onair{display:flex;align-items:center;gap:6px;font-family:Cinzel,serif;font-size:10px;letter-spacing:.18em;color:#4a2a10;flex:none}
+.mjs-lamp{width:9px;height:9px;border-radius:50%;background:#5a1a14;box-shadow:inset 0 0 2px #000}
+.mjs.is-playing .mjs-lamp{background:#ff3b2a;box-shadow:0 0 8px 2px rgba(255,60,40,.75)}
+
+/* body layout */
+.mjs-body{display:block}
+.mjs.lay-port .mjs-body{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.mjs.is-narrow.lay-port .mjs-body{display:block}
+
+/* art stage */
+.mjs-art{position:relative;width:100%;aspect-ratio:var(--ar,16/9);border-radius:10px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(201,164,92,.5),inset 0 0 30px rgba(0,0,0,.5)}
+.mjs.lay-port.is-narrow .mjs-art{aspect-ratio:auto;height:min(78vh,560px)}
+.mjs-art-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.55) saturate(1.2);transition:opacity .9s}
+.mjs-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .9s ease}
+.mjs-art img.is-back{opacity:0}
+.mjs-art::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+
+.mjs-side{margin-top:12px}
+.mjs.lay-port:not(.is-narrow) .mjs-side{margin-top:0}
+
+/* LCD */
+.mjs-lcd{position:relative;display:flex;gap:12px;align-items:stretch;padding:10px 12px;border-radius:8px;background:var(--lcd-bg);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 0 0 1px #000,0 0 0 2px rgba(201,164,92,.35);overflow:hidden}
+.mjs-lcd::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);z-index:2}
+.mjs-lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 0%,rgba(255,200,120,.10),transparent 60%);z-index:2}
+.mjs-read{flex:none;width:150px;font-family:VT323,monospace;color:var(--lcd);text-shadow:0 0 6px rgba(255,170,60,.55);line-height:1}
+.mjs-read-top{display:flex;white-space:nowrap;gap:6px;justify-content:space-between;font-size:15px;letter-spacing:.06em}
+.mjs-time{position:relative;font-size:46px;letter-spacing:.04em;margin:4px 0 2px}
+.mjs-time-ghost{position:absolute;left:0;top:0;color:var(--lcd-dim);text-shadow:none}
+.mjs-read-bot{display:flex;white-space:nowrap;gap:6px;justify-content:space-between;font-size:15px;letter-spacing:.06em;opacity:.85}
+.mjs-spec{flex:1;min-width:0;height:84px;display:block}
+
+/* waveform */
+.mjs-wave-wrap{margin-top:10px}
+.mjs-wave{display:block;width:100%;height:54px;cursor:pointer;border-radius:6px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+.mjs-wave-times{display:flex;justify-content:space-between;font-family:VT323,monospace;font-size:15px;color:var(--muted);margin-top:3px}
+
+/* controls */
+.mjs-ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mjs-grp{display:flex;align-items:center;gap:8px}
+.mjs-grp.mid{margin:0 auto}
+.mjs-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#2a1a10;
+  background:radial-gradient(circle at 35% 28%,#fbf3e2,#cdbb9a 55%,#8e7b5c);
+  box-shadow:0 2px 4px rgba(0,0,0,.55),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.8);transition:transform .1s}
+.mjs-btn:active{transform:translateY(1px) scale(.97)}
+.mjs-btn svg{width:17px;height:17px;fill:currentColor}
+.mjs-btn.sm{width:32px;height:32px}.mjs-btn.sm svg{width:15px;height:15px}
+.mjs-btn.play{width:58px;height:58px;color:#3a1406;background:radial-gradient(circle at 35% 28%,#fff1c4,#e2b866 50%,#9a6d22);
+  box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.35),0 0 0 4px rgba(226,184,102,.5),inset 0 -3px 4px rgba(0,0,0,.25),inset 0 1px 1px #fff}
+.mjs-btn.play svg{width:24px;height:24px}
+.mjs-btn.is-on{color:#8a1a10}
+.mjs-vol{-webkit-appearance:none;appearance:none;width:84px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--v,80%),rgba(255,255,255,.14) var(--v,80%));outline:none}
+.mjs-vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bba67f);box-shadow:0 1px 3px rgba(0,0,0,.6);cursor:pointer}
+.mjs-vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#e8dcc4;cursor:pointer}
+.mjs-mode{display:flex;border-radius:16px;padding:2px;background:rgba(0,0,0,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.mjs-mode button{font-size:12px;padding:5px 10px;border-radius:14px;color:var(--faint);white-space:nowrap}
+.mjs-mode button.is-on{color:#2a1a10;background:linear-gradient(180deg,#f0dcaa,#c9a45c);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+/* info */
+.mjs-info{margin-top:12px;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(201,164,92,.18)}
+.mjs-label{font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;color:var(--accent)}
+.mjs-title{font-family:Cinzel,serif;font-size:21px;font-weight:700;line-height:1.25;margin-top:4px;color:#fbefd6}
+.mjs-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--accent);margin-top:2px}
+.mjs-artist{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.mjs-note{font-size:13px;line-height:1.75;color:#e4d5bb;margin-top:8px}
+
+/* playlist */
+.mjs-list{margin-top:12px;border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:inset 0 1px 4px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.22)}
+.mjs-list.is-hidden{display:none}
+.mjs-list-head{display:flex;justify-content:space-between;padding:7px 14px;font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;color:var(--accent);border-bottom:1px solid rgba(201,164,92,.18)}
+.mjs-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.04);background:var(--row);transition:background .2s}
+.mjs-row:last-child{border-bottom:0}
+.mjs-row:hover{background:#2c1b12}
+.mjs-row.is-on{background:var(--row-on);box-shadow:inset 3px 0 0 var(--accent)}
+.mjs-no{flex:none;width:22px;font-family:VT323,monospace;font-size:17px;color:var(--faint)}
+.mjs-row.is-on .mjs-no{color:var(--lcd)}
+.mjs-eq{flex:none;width:14px;height:12px;display:none;align-items:flex-end;gap:2px}
+.mjs-eq i{display:block;width:3px;background:var(--lcd);height:30%}
+.mjs-row.is-on .mjs-eq{display:flex}
+.mjs.is-playing .mjs-row.is-on .mjs-eq i{animation:mjsEq .9s ease-in-out infinite}
+.mjs-eq i:nth-child(2){animation-delay:-.3s!important}.mjs-eq i:nth-child(3){animation-delay:-.6s!important}
+@keyframes mjsEq{0%,100%{height:25%}50%{height:100%}}
+.mjs-rt{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.mjs-rt-in{display:inline-block;font-size:13.5px;color:#eadbc1}
+.mjs-rt-in small{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--muted);margin-left:8px}
+.mjs-row:not(.is-on) .mjs-rt-in{display:block;overflow:hidden;text-overflow:ellipsis}
+.mjs-row.is-on .mjs-rt-in{padding-left:100%;animation:mjsMarq var(--mq,14s) linear infinite;animation-play-state:paused;color:#fff3dc}
+.mjs.is-playing .mjs-row.is-on .mjs-rt-in{animation-play-state:running}
+@keyframes mjsMarq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.mjs-dur{flex:none;font-family:VT323,monospace;font-size:16px;color:var(--faint)}
+
+.mjs-foot{display:flex;justify-content:space-between;margin-top:10px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12.5px;color:var(--faint);padding:0 4px}
+
+/* ---------- curtain ---------- */
+.mjs-curtain{position:absolute;left:0;right:0;top:0;height:var(--ch);z-index:20;cursor:pointer;border-radius:18px;overflow:hidden;outline:none}
+.mjs-half{position:absolute;top:0;bottom:0;width:50%;background-size:200% 100%;background-repeat:no-repeat;
+  transition:transform 1.7s cubic-bezier(.55,0,.25,1),filter 1.7s;will-change:transform}
+.mjs-half.l{left:0;background-position:left center;transform-origin:left center}
+.mjs-half.r{right:0;background-position:right center;transform-origin:right center}
+.mjs-curtain:hover .mjs-half.l{transform:translateX(-1.2%)}
+.mjs-curtain:hover .mjs-half.r{transform:translateX(1.2%)}
+.mjs-hint{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border-radius:30px;
+  background:rgba(20,8,4,.62);border:1px solid rgba(226,184,102,.7);color:#f6e3b4;font-size:13px;white-space:nowrap;
+  backdrop-filter:blur(3px);animation:mjsPulse 2.4s ease-in-out infinite;transition:opacity .4s}
+.mjs-hint b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#f4d58c,#b88a35);color:#3a1406}
+.mjs-hint b svg{width:13px;height:13px;fill:currentColor;margin-left:2px}
+.mjs-hint span em{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--accent);margin-left:6px}
+@keyframes mjsPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,184,102,.45)}50%{box-shadow:0 0 0 10px rgba(226,184,102,0)}}
+.mjs-glow{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,226,160,.55),transparent 60%);transition:opacity .8s}
+.mjs.is-opening .mjs-half.l{transform:translateX(-102%) scaleX(.55)}
+.mjs.is-opening .mjs-half.r{transform:translateX(102%) scaleX(.55)}
+.mjs.is-opening .mjs-hint{opacity:0}
+.mjs.is-opening .mjs-glow{opacity:1}
+.mjs.is-open .mjs-curtain{display:none}
+
+@media (prefers-reduced-motion:reduce){.mjs-row.is-on .mjs-rt-in{animation:none;padding-left:0}.mjs-hint{animation:none}}
+/* narrow */
+.mjs.is-narrow .mjs-cab{padding:10px;border-radius:14px}
+.mjs.is-narrow .mjs-brand{font-size:12px;letter-spacing:.24em}
+.mjs.is-narrow .mjs-brand-sub{display:none}
+.mjs.is-narrow .mjs-read{width:118px}
+.mjs.is-narrow .mjs-time{font-size:38px}
+.mjs.is-narrow .mjs-spec{height:72px}
+.mjs.is-narrow .mjs-vol{width:60px}
+.mjs.is-narrow .mjs-grp.mid{order:-1;width:100%;justify-content:center}
+.mjs.is-narrow .mjs-ctrl{justify-content:space-between}
+.mjs.is-narrow .mjs-title{font-size:18px}
+.mjs.is-narrow .mjs-hint{font-size:12px;padding:7px 14px 7px 9px}
+.mjs.is-narrow .mjs-hint span em{display:none}
+</style>
+</head>
+<body>
+<div class="mjs is-closed lay-land" id="mjs">
+  <div class="mjs-cab" id="cab">
+    <div class="mjs-plate">
+      <span class="mjs-screw"></span>
+      <span class="mjs-brand">MJ MUSIC STUDIO</span>
+      <span class="mjs-brand-sub" id="plateSub"></span>
+      <span class="mjs-onair"><span class="mjs-lamp"></span>ON AIR</span>
+      <span class="mjs-screw"></span>
+    </div>
+    <div class="mjs-body">
+      <div class="mjs-art" id="art"><div class="mjs-art-bg" id="artBg"></div><img id="artA" alt=""><img id="artB" class="is-back" alt=""></div>
+      <div class="mjs-side">
+        <div class="mjs-lcd">
+          <div class="mjs-read">
+            <div class="mjs-read-top"><span id="lcdTrk">TRK 01/01</span><span id="lcdState">■ STOP</span></div>
+            <div class="mjs-time"><span class="mjs-time-ghost">88:88</span><span id="lcdTime">00:00</span></div>
+            <div class="mjs-read-bot"><span id="lcdMode">RPT ALL</span><span id="lcdVol">VOL 80</span></div>
+          </div>
+          <canvas class="mjs-spec" id="spec"></canvas>
+        </div>
+        <div class="mjs-wave-wrap">
+          <canvas class="mjs-wave" id="wave" aria-label="진행 위치"></canvas>
+          <div class="mjs-wave-times"><span id="tCur">0:00</span><span id="tDur">-:--</span></div>
+        </div>
+        <div class="mjs-ctrl">
+          <div class="mjs-grp">
+            <button class="mjs-btn sm" id="bMute" title="음소거"><svg viewBox="0 0 24 24" id="icVol"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+            <input class="mjs-vol" id="vol" type="range" min="0" max="100" value="80" aria-label="음량">
+          </div>
+          <div class="mjs-grp mid">
+            <button class="mjs-btn" id="bPrev" title="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button class="mjs-btn play" id="bPlay" title="재생"><svg viewBox="0 0 24 24" id="icPlay"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="mjs-btn" id="bNext" title="다음 곡"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+          </div>
+          <div class="mjs-grp">
+            <div class="mjs-mode"><button id="mOne">⟲ 한곡</button><button id="mAll" class="is-on">⟳ 전체</button></div>
+            <button class="mjs-btn sm" id="bList" title="곡 목록"><svg viewBox="0 0 24 24"><path d="M3 6h14v2H3zm0 5h14v2H3zm0 5h10v2H3zm16-1V6h2v9.5a2.5 2.5 0 1 1-2-2.45z"/></svg></button>
+          </div>
+        </div>
+        <div class="mjs-info">
+          <div class="mjs-label" id="iLabel"></div>
+          <div class="mjs-title" id="iTitle"></div>
+          <div class="mjs-sub" id="iSub"></div>
+          <div class="mjs-artist" id="iArtist"></div>
+          <div class="mjs-note" id="iNote"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mjs-list" id="list">
+      <div class="mjs-list-head"><span id="listTitle">PROGRAMME</span><span id="listCount"></span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="mjs-foot"><span id="footL">MJ Music Studio &amp; Production</span><span>© MJ Coffee Science</span></div>
+  </div>
+  <div class="mjs-curtain" id="curtain" role="button" tabindex="0" aria-label="커튼을 열고 음악 듣기">
+    <div class="mjs-half l" id="cL"></div><div class="mjs-half r" id="cR"></div>
+    <div class="mjs-glow"></div>
+    <div class="mjs-hint"><b><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></b><span id="hintTxt">커튼을 눌러 주세요<em>Open the curtain</em></span></div>
+  </div>
+</div>
+<audio id="au" preload="metadata" crossorigin="anonymous"></audio>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var root=$('mjs'),au=$('au'),D=null,cur=0,mode='all',ctx=null,an=null,gain=null,vol=.8,muted=false,peaks=[],durs=[],srcs=[];
+var ME='mjs-'+Math.random().toString(36).slice(2,8);
+var qs=new URLSearchParams(location.search);
+
+/* ---------- data ---------- */
+function load(){
+  if(window.MJ_STAGE_DATA) return Promise.resolve(window.MJ_STAGE_DATA);
+  var list=qs.get('list'); if(!list) return Promise.reject('no list');
+  var url=/^https?:/.test(list)?list:('stage/'+list+'.json');
+  return fetch(url,{cache:'no-cache'}).then(function(r){return r.json()});
+}
+function toBlob(u){ return (u&&u.indexOf('data:')===0)?fetch(u).then(function(r){return r.blob()}).then(URL.createObjectURL):Promise.resolve(u); }
+
+/* ---------- helpers ---------- */
+function fmt(s){ if(!isFinite(s)||s<0) return '-:--'; s=Math.floor(s); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+function fmt2(s){ if(!isFinite(s)||s<0) s=0; s=Math.floor(s); return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+function nl(t){ return esc(t).replace(/\n/g,'<br>'); }
+
+/* ---------- size / layout ---------- */
+function measure(){
+  var w=root.clientWidth; root.classList.toggle('is-narrow',w<620);
+  var ca=(D&&D.curtain&&D.curtain.ratio)||16/9;
+  root.style.setProperty('--ch',Math.round(w/ca)+'px');
+  if(root.classList.contains('is-closed')) root.style.height=Math.round(w/ca)+'px'; else root.style.height='';
+  drawWave();
+  postH();
+}
+function postH(){ try{ parent.postMessage({type:'mjstage-height',id:qs.get('id')||qs.get('list')||'',h:Math.ceil(root.getBoundingClientRect().height)+4},'*'); }catch(e){} }
+
+/* ---------- build ---------- */
+function build(){
+  $('plateSub').textContent=D.plate||'';
+  $('listTitle').textContent=D.listTitle||'PROGRAMME';
+  $('listCount').textContent=D.tracks.length+' TRACKS';
+  if(D.footer) $('footL').textContent=D.footer;
+  var h='';
+  D.tracks.forEach(function(t,i){
+    h+='<button class="mjs-row" data-i="'+i+'"><span class="mjs-no">'+('0'+(i+1)).slice(-2)+'</span>'+
+       '<span class="mjs-eq"><i></i><i></i><i></i></span>'+
+       '<span class="mjs-rt"><span class="mjs-rt-in">'+esc(t.title)+(t.subtitle?' — '+esc(t.subtitle):'')+'<small>'+esc(t.artist||'')+'</small></span></span>'+
+       '<span class="mjs-dur" id="d'+i+'">'+(t.dur?fmt(t.dur):'-:--')+'</span></button>';
+  });
+  $('rows').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('.mjs-row'),function(b){ b.onclick=function(){ select(+b.dataset.i,true); }; });
+  if(D.curtain&&D.curtain.image){
+    $('cL').style.backgroundImage=$('cR').style.backgroundImage='url("'+D.curtain.image+'")';
+    if(D.curtain.hint) $('hintTxt').innerHTML=esc(D.curtain.hint)+(D.curtain.hintEn?'<em>'+esc(D.curtain.hintEn)+'</em>':'');
+  } else { openNow(); }
+  if(D.listOpen===false) $('list').classList.add('is-hidden');
+}
+
+/* ---------- track ---------- */
+var front='artA';
+function setArt(src){
+  var a=$(front),b=$(front==='artA'?'artB':'artA');
+  var img=new Image();
+  img.onload=function(){
+    var r=img.naturalWidth/img.naturalHeight;
+    root.classList.toggle('lay-port',r<1); root.classList.toggle('lay-land',r>=1);
+    $('art').style.setProperty('--ar',img.naturalWidth+'/'+img.naturalHeight);
+    b.src=src; $('artBg').style.backgroundImage='url("'+src+'")';
+    requestAnimationFrame(function(){ b.classList.remove('is-back'); a.classList.add('is-back'); front=b.id; measure(); });
+  };
+  img.src=src;
+}
+function select(i,play){
+  cur=(i+D.tracks.length)%D.tracks.length; var t=D.tracks[cur];
+  au.src=srcs[cur]; au.load();
+  setArt(t.art);
+  $('iLabel').textContent=t.label||''; $('iTitle').textContent=t.title||''; $('iSub').textContent=t.subtitle||'';
+  $('iArtist').textContent=t.artist?('— '+t.artist):''; $('iNote').innerHTML=nl(t.note||'');
+  $('lcdTrk').textContent='TRK '+('0'+(cur+1)).slice(-2)+'/'+('0'+D.tracks.length).slice(-2);
+  [].forEach.call(document.querySelectorAll('.mjs-row'),function(r){
+    var on=+r.dataset.i===cur; r.classList.toggle('is-on',on);
+    if(on){ var w=r.querySelector('.mjs-rt-in'); r.style.setProperty('--mq',Math.max(10,(w.textContent.length*0.32+8))+'s'); }
+  });
+  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:t.title+(t.subtitle?' — '+t.subtitle:''),artist:t.artist||'',album:D.plate||'MJ Music Studio',artwork:[{src:t.art}]}); }catch(e){} }
+  drawWave(); updTime();
+  if(play) doPlay();
+}
+
+/* ---------- audio graph ---------- */
+function ensureCtx(){
+  if(ctx) { if(ctx.state==='suspended') ctx.resume(); return; }
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; ctx=new AC();
+    var src=ctx.createMediaElementSource(au); an=ctx.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=.78;
+    gain=ctx.createGain(); src.connect(an); an.connect(gain); gain.connect(ctx.destination); applyVol();
+  }catch(e){ ctx=null; an=null; }
+}
+function applyVol(){
+  var v=muted?0:vol;
+  if(gain){ gain.gain.value=v; au.volume=1; } else au.volume=v;
+  $('vol').style.setProperty('--v',(vol*100)+'%');
+  $('lcdVol').textContent=muted?'MUTE':'VOL '+Math.round(vol*100);
+  $('icVol').innerHTML=muted?'<path d="M3 9v6h4l5 5V4L7 9H3zm16.6 3 2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4z"/>':'<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/>';
+}
+function doPlay(){ ensureCtx(); var p=au.play(); if(p&&p.catch) p.catch(function(){}); }
+function toggle(){ if(au.paused) doPlay(); else au.pause(); }
+
+/* one-player-at-a-time bus */
+var bus=null; try{ bus=new BroadcastChannel('mj-audio-bus'); bus.onmessage=function(e){ if(e.data&&e.data.type==='mj-play'&&e.data.from!==ME&&!au.paused) au.pause(); }; }catch(e){}
+window.addEventListener('message',function(e){ var d=e.data; if(d&&d.type==='mj-play'&&d.from!==ME&&!au.paused) au.pause(); if(d&&d.type==='mj-pause-all'&&!au.paused) au.pause(); });
+function announce(){ var m={type:'mj-play',from:ME}; try{bus&&bus.postMessage(m)}catch(e){} try{parent.postMessage(m,'*')}catch(e){} }
+
+/* ---------- events ---------- */
+au.addEventListener('play',function(){ root.classList.add('is-playing'); $('icPlay').innerHTML='<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>'; $('lcdState').textContent='▶ PLAY'; announce(); });
+au.addEventListener('pause',function(){ root.classList.remove('is-playing'); $('icPlay').innerHTML='<path d="M8 5v14l11-7z"/>'; $('lcdState').textContent='❚❚ PAUSE'; });
+au.addEventListener('timeupdate',updTime);
+au.addEventListener('loadedmetadata',function(){ durs[cur]=au.duration; $('d'+cur).textContent=fmt(au.duration); updTime(); });
+au.addEventListener('ended',function(){ if(mode==='one'){ au.currentTime=0; doPlay(); } else select(cur+1,true); });
+$('bPlay').onclick=toggle;
+$('bPrev').onclick=function(){ if(au.currentTime>3){ au.currentTime=0; } else select(cur-1,!au.paused); };
+$('bNext').onclick=function(){ select(cur+1,!au.paused); };
+$('mOne').onclick=function(){ mode='one'; $('mOne').classList.add('is-on'); $('mAll').classList.remove('is-on'); $('lcdMode').textContent='RPT ONE'; };
+$('mAll').onclick=function(){ mode='all'; $('mAll').classList.add('is-on'); $('mOne').classList.remove('is-on'); $('lcdMode').textContent='RPT ALL'; };
+$('bList').onclick=function(){ $('list').classList.toggle('is-hidden'); $('bList').classList.toggle('is-on',!$('list').classList.contains('is-hidden')); setTimeout(postH,30); };
+$('bMute').onclick=function(){ muted=!muted; applyVol(); };
+$('vol').oninput=function(){ vol=this.value/100; muted=false; applyVol(); };
+
+function updTime(){
+  var d=au.duration||durs[cur]||D.tracks[cur].dur, c=au.currentTime||0;
+  $('tCur').textContent=fmt(c); $('tDur').textContent=fmt(d); $('lcdTime').textContent=fmt2(c);
+  drawWave();
+}
+
+/* ---------- curtain ---------- */
+function openCurtain(){
+  if(!root.classList.contains('is-closed')) return;
+  ensureCtx(); doPlay();
+  var cab=$('cab'); var full=cab.scrollHeight;
+  root.style.height=''; root.classList.add('is-opening');
+  requestAnimationFrame(function(){ cab.style.maxHeight=full+'px'; });
+  var steps=0,iv=setInterval(function(){ postHAnim(); if(++steps>40) clearInterval(iv); },50);
+  setTimeout(function(){ root.classList.remove('is-closed','is-opening'); root.classList.add('is-open'); cab.style.maxHeight=''; measure(); },1900);
+}
+function postHAnim(){ try{ parent.postMessage({type:'mjstage-height',id:qs.get('id')||qs.get('list')||'',h:Math.ceil($('cab').getBoundingClientRect().height)+4},'*'); }catch(e){} }
+function openNow(){ root.classList.remove('is-closed'); root.classList.add('is-open'); root.style.height=''; }
+$('curtain').onclick=openCurtain;
+$('curtain').onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openCurtain(); } };
+
+/* ---------- waveform (seek) ---------- */
+var wave=$('wave'),hoverX=-1;
+function computePeaks(i){
+  if(D.tracks[i].peaks){ peaks[i]=D.tracks[i].peaks; return Promise.resolve(); }
+  return fetch(srcs[i]).then(function(r){return r.arrayBuffer()}).then(function(buf){
+    var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext; var oc=new OC(1,2,44100);
+    return new Promise(function(res,rej){ oc.decodeAudioData(buf,res,rej); });
+  }).then(function(ab){
+    var ch=ab.getChannelData(0),N=200,step=Math.floor(ch.length/N),out=[],mx=0;
+    for(var k=0;k<N;k++){ var s=0,a=k*step; for(var j=0;j<step;j+=8){ var v=ch[a+j]; s+=v*v; } var rms=Math.sqrt(s/(step/8)); out.push(rms); if(rms>mx) mx=rms; }
+    peaks[i]=out.map(function(v){return Math.round(v/mx*100)/100});
+    if(!durs[i]){ durs[i]=ab.duration; $('d'+i).textContent=fmt(ab.duration); }
+    if(i===cur) drawWave();
+  }).catch(function(){});
+}
+function drawWave(){
+  var dpr=window.devicePixelRatio||1,w=wave.clientWidth,h=wave.clientHeight; if(!w) return;
+  if(wave.width!==w*dpr){ wave.width=w*dpr; wave.height=h*dpr; }
+  var g=wave.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  var d=au.duration||durs[cur]||0, p=d?au.currentTime/d:0, pk=peaks[cur];
+  var bw=3,gap=1.5,n=Math.floor(w/(bw+gap)),mid=h/2;
+  var gold=g.createLinearGradient(0,0,0,h); gold.addColorStop(0,'#ffe2a0'); gold.addColorStop(.5,'#e2b866'); gold.addColorStop(1,'#9a6d22');
+  for(var k=0;k<n;k++){
+    var v; if(pk){ v=pk[Math.floor(k/n*pk.length)]; } else { v=.12+.06*Math.sin(k*.7); }
+    var bh=Math.max(2,v*(h-8)); var x=k*(bw+gap);
+    g.fillStyle=(k/n<=p)?gold:(hoverX>=0&&x<=hoverX?'rgba(255,226,160,.45)':'rgba(243,230,207,.2)');
+    g.fillRect(x,mid-bh/2,bw,bh);
+  }
+  g.fillStyle='#fff3d0'; g.fillRect(Math.min(w-2,p*w),2,2,h-4);
+}
+function seekAt(e){ var r=wave.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; var d=au.duration||0; if(d){ au.currentTime=Math.max(0,Math.min(d-.2,x/r.width*d)); } updTime(); }
+wave.addEventListener('click',seekAt);
+wave.addEventListener('mousemove',function(e){ hoverX=e.clientX-wave.getBoundingClientRect().left; drawWave(); });
+wave.addEventListener('mouseleave',function(){ hoverX=-1; drawWave(); });
+
+/* ---------- spectrum (LED) ---------- */
+var spec=$('spec'),fd=null,caps=[],lvl=[];
+function drawSpec(){
+  requestAnimationFrame(drawSpec);
+  var dpr=window.devicePixelRatio||1,w=spec.clientWidth,h=spec.clientHeight; if(!w) return;
+  if(spec.width!==w*dpr){ spec.width=w*dpr; spec.height=h*dpr; }
+  var g=spec.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  var B=Math.max(12,Math.min(32,Math.floor(w/11))),S=14,cw=w/B,sh=h/S;
+  if(an){ if(!fd) fd=new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(fd); }
+  for(var b=0;b<B;b++){
+    var target=0;
+    if(an&&!au.paused){ var lo=Math.floor(Math.pow(b/B,1.9)*fd.length*.72)+1,hi=Math.floor(Math.pow((b+1)/B,1.9)*fd.length*.72)+2,s=0,c=0; for(var j=lo;j<hi;j++){s+=fd[j];c++;} target=(s/c)/255; target=Math.min(1,target*1.15); }
+    lvl[b]=Math.max(target,(lvl[b]||0)-.035);
+    caps[b]=Math.max(lvl[b],(caps[b]||0)-.012);
+    var on=Math.round(lvl[b]*S);
+    for(var s2=0;s2<S;s2++){
+      var y=h-(s2+1)*sh, lit=s2<on;
+      g.fillStyle= lit ? (s2>=S-2?'#ff5a3a':s2>=S-5?'#ffd25a':'#ffb547') : 'rgba(255,181,71,.07)';
+      if(lit){ g.shadowColor='rgba(255,170,60,.6)'; g.shadowBlur=4; } else g.shadowBlur=0;
+      g.fillRect(b*cw+1,y+1,cw-2.5,sh-2);
+    }
+    var cy=Math.min(S-1,Math.round(caps[b]*S)); if(caps[b]>.02){ g.shadowBlur=6; g.fillStyle='#ffe9b0'; g.fillRect(b*cw+1,h-(cy+1)*sh+1,cw-2.5,2); }
+  }
+  g.shadowBlur=0;
+}
+
+/* ---------- init ---------- */
+load().then(function(data){
+  D=data;
+  return Promise.all(D.tracks.map(function(t){return toBlob(t.src)})).then(function(s){
+    srcs=s;
+    return Promise.all([toBlob(D.curtain&&D.curtain.image)].concat(D.tracks.map(function(t){return toBlob(t.art)})));
+  }).then(function(imgs){
+    if(D.curtain) D.curtain.image=imgs[0]; D.tracks.forEach(function(t,i){ t.art=imgs[i+1]; });
+  });
+}).then(function(){
+  if(D.curtain&&D.curtain.image){ var ci=new Image(); ci.onload=function(){ D.curtain.ratio=ci.naturalWidth/ci.naturalHeight; measure(); }; ci.src=D.curtain.image; }
+  build(); select(0,false); measure();
+  // peaks: current first, then others
+  var chain=computePeaks(0); for(var i=1;i<D.tracks.length;i++){ (function(k){ chain=chain.then(function(){return computePeaks(k)}); })(i); }
+  requestAnimationFrame(drawSpec);
+}).catch(function(e){ document.body.innerHTML='<p style="padding:20px;color:#a33">MJ Stage Player: 곡 목록을 불러오지 못했습니다 ('+e+')</p>'; });
+
+window.addEventListener('resize',measure);
+if(window.ResizeObserver) new ResizeObserver(function(){ postH(); }).observe(root);
+})();
+</script>
+</body>
+</html>
