@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mjs-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .9s ease}
 .mjs-art img.is-back{opacity:0}
 .mjs-art::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+/* v0.5 순환 디스플레이: 부드러운 크로스페이드 + (선택) 천천히 다가가는 줌 */
+.mjs-art.is-slides img{transition:opacity 1.4s ease}
+.mjs-art.is-zoom img:not(.is-back){animation:mjsZoom var(--zt,12s) ease-out forwards}
+@keyframes mjsZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+.mjs-dots{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.mjs-dots button{pointer-events:auto;width:8px;height:8px;padding:0;border-radius:50%;background:rgba(255,255,255,.38);box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:all .3s}
+.mjs-dots button.is-on{width:20px;border-radius:4px;background:var(--accent)}
+.mjs-dots:empty{display:none}
+@media (prefers-reduced-motion:reduce){.mjs-art.is-zoom img{animation:none!important}}
 
 .mjs-side{margin-top:12px}
 .mjs.lay-port:not(.is-narrow) .mjs-side{margin-top:0}
@@ -202,7 +211,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="mjs-screw"></span>
     </div>
     <div class="mjs-body">
-      <div class="mjs-art" id="art"><div class="mjs-art-bg" id="artBg"></div><img id="artA" alt=""><img id="artB" class="is-back" alt=""></div>
+      <div class="mjs-art" id="art"><div class="mjs-art-bg" id="artBg"></div><img id="artA" alt=""><img id="artB" class="is-back" alt=""><div class="mjs-dots" id="dots"></div></div>
       <div class="mjs-side">
         <div class="mjs-lcd">
           <div class="mjs-read">
@@ -317,16 +326,55 @@ function build(){
   if(D.listOpen===false) $('list').classList.add('is-hidden');
 }
 
+/* ---------- v0.5 앨범아트 순환 디스플레이 ----------
+   JSON  · 곡마다 "arts": ["그림2", "그림3", …]  (첫 그림은 "art")
+         · "artInterval": 초 (곡별, 없으면 전체 "artInterval", 기본 12초)
+         · "artMotion": "zoom" 이면 그림마다 천천히 다가가는 효과 (곡별 또는 전체)
+   동작  · 재생 중에만 넘어가고, 일시정지하면 멈춤. 곡이 바뀌면 첫 그림부터.
+         · 다음 그림을 미리 불러와 깜빡임 없이 1.4초 크로스페이드.
+         · "arts"가 없는 곡은 예전처럼 한 장만 보여 줌. */
+var sIdx=0,sTimer=null,sLoaded={};
+function sList(){ var t=D&&D.tracks[cur]; return (t&&t.arts&&t.arts.length)?t.arts:(t&&t.art?[t.art]:[]); }
+function sInterval(){ var t=D.tracks[cur]; return Math.max(4,+(t.artInterval||D.artInterval||12)); }
+function sPreload(u){ if(!u||sLoaded[u]) return; var im=new Image(); im.src=u; sLoaded[u]=im; }
+function sDots(){
+  var L=sList(),h=''; if(L.length>1) for(var k=0;k<L.length;k++) h+='<button type="button" aria-label="그림 '+(k+1)+'" class="'+(k===sIdx?'is-on':'')+'" data-k="'+k+'"></button>';
+  $('dots').innerHTML=h;
+  [].forEach.call($('dots').children,function(b){ b.onclick=function(e){ e.stopPropagation(); sGo(+b.dataset.k); slideTimer(true); }; });
+}
+function sGo(k){
+  var L=sList(); if(!L.length) return;
+  sIdx=(k+L.length)%L.length;
+  setArt(L[sIdx],true);
+  sDots(); sPreload(L[(sIdx+1)%L.length]);
+}
+function slideStart(){
+  var t=D.tracks[cur],L=sList(),mo=t.artMotion||D.artMotion;
+  $('art').classList.toggle('is-slides',L.length>1);
+  $('art').classList.toggle('is-zoom',mo==='zoom');
+  $('art').style.setProperty('--zt',(sInterval()+1.4)+'s');
+  sIdx=0; setArt(L[0]); sDots(); if(L[1]) sPreload(L[1]);
+  slideTimer(true);
+}
+function slideTimer(reset){
+  var run=!au.paused&&sList().length>1;
+  if(reset||!run){ clearInterval(sTimer); sTimer=null; }
+  if(run&&!sTimer) sTimer=setInterval(function(){ if(document.visibilityState!=='hidden') sGo(sIdx+1); },sInterval()*1000);
+}
+
 /* ---------- track ---------- */
 var front='artA';
-function setArt(src){
+function setArt(src,keepLayout){
   if(!src) return;
   var a=$(front),b=$(front==='artA'?'artB':'artA');
   var img=new Image();
   img.onload=function(){
-    var r=img.naturalWidth/img.naturalHeight;
-    root.classList.toggle('lay-port',r<1); root.classList.toggle('lay-land',r>=1);
-    $('art').style.setProperty('--ar',img.naturalWidth+'/'+img.naturalHeight);
+    if(!keepLayout){                         /* 곡의 첫 그림이 배치(가로/세로)를 정함 */
+      var r=img.naturalWidth/img.naturalHeight;
+      root.classList.toggle('lay-port',r<1); root.classList.toggle('lay-land',r>=1);
+      $('art').style.setProperty('--ar',img.naturalWidth+'/'+img.naturalHeight);
+    }
+    b.style.animation='none'; void b.offsetWidth; b.style.animation='';
     b.src=src; $('artBg').style.backgroundImage='url("'+src+'")';
     requestAnimationFrame(function(){ b.classList.remove('is-back'); a.classList.add('is-back'); front=b.id; measure(); });
   };
@@ -335,7 +383,7 @@ function setArt(src){
 function select(i,play){
   cur=(i+D.tracks.length)%D.tracks.length; var t=D.tracks[cur];
   if(srcs[cur]){ au.src=srcs[cur]; au.load(); } else au.removeAttribute('src');
-  setArt(t.art);
+  slideStart();
   $('iLabel').textContent=t.label||''; $('iTitle').textContent=t.title||''; $('iSub').textContent=t.subtitle||''; setGenre();
   $('iArtist').textContent=t.artist?('— '+t.artist):''; $('iNote').innerHTML=nl(t.note||'');
   $('lcdTrk').textContent='TRK '+('0'+(cur+1)).slice(-2)+'/'+('0'+D.tracks.length).slice(-2);
@@ -393,8 +441,8 @@ function announce(){ var m={type:'mj-play',from:ME}; try{bus&&bus.postMessage(m)
   pauseSiblings(); }
 
 /* ---------- events ---------- */
-au.addEventListener('play',function(){ root.classList.add('is-playing'); $('icPlay').innerHTML='<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>'; $('lcdState').textContent='▶ PLAY'; announce(); });
-au.addEventListener('pause',function(){ root.classList.remove('is-playing'); $('icPlay').innerHTML='<path d="M8 5v14l11-7z"/>'; $('lcdState').textContent='❚❚ PAUSE'; });
+au.addEventListener('play',function(){ root.classList.add('is-playing'); $('icPlay').innerHTML='<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>'; $('lcdState').textContent='▶ PLAY'; announce(); slideTimer(); });
+au.addEventListener('pause',function(){ root.classList.remove('is-playing'); $('icPlay').innerHTML='<path d="M8 5v14l11-7z"/>'; $('lcdState').textContent='❚❚ PAUSE'; slideTimer(); });
 au.addEventListener('timeupdate',updTime);
 au.addEventListener('loadedmetadata',function(){ durs[cur]=au.duration; $('d'+cur).textContent=fmt(au.duration); setGenre(); updTime(); });
 /* 장르 · 곡 길이 줄 (genre가 있을 때만) */
@@ -497,7 +545,9 @@ load().then(function(data){
   D=data; if(!D||!D.tracks||!D.tracks.length) throw '곡이 없습니다';
   return Promise.all(D.tracks.map(function(t){return toBlob(t.src)})).then(function(s){
     srcs=s;
-    return Promise.all([toBlob(D.curtain&&D.curtain.image)].concat(D.tracks.map(function(t){return toBlob(t.art)})));
+    D.tracks.forEach(function(t){ var l=[]; [t.art].concat(t.arts||[]).forEach(function(u){ if(u&&l.indexOf(u)<0) l.push(u); }); t.arts=l; t.art=l[0]||''; });
+    return Promise.all(D.tracks.map(function(t){ return Promise.all(t.arts.map(toBlob)).then(function(a){ t.arts=a; }); }))
+      .then(function(){ return Promise.all([toBlob(D.curtain&&D.curtain.image)].concat(D.tracks.map(function(t){return t.arts[0]}))); });
   }).then(function(imgs){
     if(D.curtain) D.curtain.image=imgs[0]; D.tracks.forEach(function(t,i){ t.art=imgs[i+1]; });
   });

@@ -6,7 +6,7 @@
 <title>MJ Stage Player Generator</title>
 <!--
   ════════════════════════════════════════════════════════════
-  MJ Stage Player Generator v1.1 (장르 칸)
+  MJ Stage Player Generator v1.2 (순환 그림 · 줌)
   · 본문 속 가로형 플레이어(stage.html)의 곡 목록(JSON)과 티스토리 삽입 코드를 만듭니다.
   · bgm-play 저장소 맨 위(stage.html 옆)에 두고 github.io 주소로 열어야
     mp3 파형·길이 계산과 미리보기가 동작합니다.
@@ -122,6 +122,8 @@ code{background:#f3ece2;padding:1px 5px;border-radius:4px;font-size:12px}
       <div><label>곡 목록 제목</label><input type="text" id="listTitle" placeholder="ENCORE PROGRAMME"></div>
       <div><label>아래쪽 문구</label><input type="text" id="footer" placeholder="MJ Music Studio & Production"></div>
     </div>
+    <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--coffee)"><input type="checkbox" id="zoom"> 그림마다 천천히 다가가는 효과 (줌 · 순환 그림과 잘 어울림)</label>
+    </div>
   </div>
 
   <div class="card">
@@ -176,8 +178,8 @@ var CURTAINS=[
 var S=null;
 
 function blank(){ return {id:'',folder:'',curtain:'red',curtainCustom:'',hint:'커튼을 눌러 주세요',hintEn:'Open the curtain',theme:'theater',
-  plate:'The Curtain Call · A Special Encore',listTitle:'ENCORE PROGRAMME',footer:'MJ Music Studio & Production',tracks:[newTrack()]}; }
-function newTrack(){ return {label:'',title:'',subtitle:'',genre:'',artist:'MJcafe',note:'',src:'',art:'',dur:0,peaks:null}; }
+  plate:'The Curtain Call · A Special Encore',listTitle:'ENCORE PROGRAMME',footer:'MJ Music Studio & Production',zoom:false,tracks:[newTrack()]}; }
+function newTrack(){ return {label:'',title:'',subtitle:'',genre:'',artist:'MJcafe',note:'',src:'',art:'',arts:'',artInterval:'',dur:0,peaks:null}; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function restore(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.tracks) return s; }catch(e){} return blank(); }
 function msg(t,ok){ var m=$('msg'); m.innerHTML=t; m.classList.add('show'); m.style.color=ok===false?'var(--bad)':''; }
@@ -210,7 +212,9 @@ function renderTracks(){
       f('subtitle','서브타이틀','The Joy of Singing Together',t)+f('artist','음악가','MJcafe',t)+
       f('genre','장르 (길이는 자동으로 붙음)','Cinematic Symphonic Rock',t)+'<div></div>'+
       f('src','mp3 파일','encore01.mp3',t)+f('art','앨범아트 (가로·세로 모두 가능)','encore01.jpg',t)+
-      '</div><div style="margin-top:10px"><label>소개글 (줄바꿈 그대로 표시)</label><textarea data-k="note" placeholder="한국어 한 줄&#10;English line">'+esc(t.note)+'</textarea></div>'+
+      '</div><div class="grid2" style="margin-top:10px;grid-template-columns:3fr 1fr"><div><label>순환 그림 (앨범아트 다음에 차례로 보일 그림 · 한 줄에 하나)</label><textarea data-k="arts" style="min-height:58px" placeholder="encore02-b.jpg&#10;encore02-c.jpg">'+esc(t.arts)+'</textarea></div>'+
+      '<div><label>넘김 간격 (초)</label><input type="text" data-k="artInterval" placeholder="12" value="'+esc(t.artInterval)+'"></div></div>'+
+      '<div style="margin-top:10px"><label>소개글 (줄바꿈 그대로 표시)</label><textarea data-k="note" placeholder="한국어 한 줄&#10;English line">'+esc(t.note)+'</textarea></div>'+
       '<canvas data-w="'+i+'"></canvas><div class="stat" id="st'+i+'">'+stat(t)+'</div></div>';
   });
   $('tracks').innerHTML=h;
@@ -242,10 +246,12 @@ function drawMini(i){
 
 /* ---------- 결과 만들기 ---------- */
 function data(){
-  var d={version:1,plate:S.plate,listTitle:S.listTitle,footer:S.footer,theme:S.theme};
+  var d={version:1,plate:S.plate,listTitle:S.listTitle,footer:S.footer,theme:S.theme}; if(S.zoom) d.artMotion='zoom';
   var cp=curtainPath(); if(cp) d.curtain={image:cp,hint:S.hint,hintEn:S.hintEn};
   d.tracks=S.tracks.filter(function(t){return t.src||t.title;}).map(function(t){
     var o={label:t.label,title:t.title,subtitle:t.subtitle,genre:t.genre,artist:t.artist,note:t.note,src:path(t.src),art:path(t.art)};
+    var al=String(t.arts||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean).map(path);
+    if(al.length) o.arts=al; if(+t.artInterval) o.artInterval=+t.artInterval;
     if(t.dur) o.dur=Math.round(t.dur*10)/10; if(t.peaks) o.peaks=t.peaks; return o;
   });
   return d;
@@ -311,7 +317,7 @@ function head(u){ return fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{met
 $('bCheck').onclick=function(){
   var jobs=[],res=[];
   var cp=curtainPath(); if(cp) jobs.push(['커튼',cp]);
-  S.tracks.forEach(function(t,i){ if(t.src) jobs.push(['TRACK '+(i+1)+' mp3',t.src]); if(t.art) jobs.push(['TRACK '+(i+1)+' 그림',t.art]); });
+  S.tracks.forEach(function(t,i){ if(t.src) jobs.push(['TRACK '+(i+1)+' mp3',t.src]); if(t.art) jobs.push(['TRACK '+(i+1)+' 그림',t.art]); String(t.arts||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(a,k){ jobs.push(['TRACK '+(i+1)+' 순환 그림 '+(k+1),a]); }); });
   msg('확인 중…');
   Promise.all(jobs.map(function(j){ return head(new URL(j[0]==='커튼'?j[1]:path(j[1]),BASE).href).then(function(ok){ res.push((ok?'<span style="color:var(--ok)">✓</span> ':'<span style="color:var(--bad)">✗</span> ')+j[0]+' — <code>'+esc(j[0]==='커튼'?j[1]:path(j[1]))+'</code>'); return ok; }); }))
   .then(function(oks){ var bad=oks.filter(function(x){return !x}).length;
@@ -349,8 +355,8 @@ $('bLoad').onclick=function(){
     var cimg=d.curtain&&d.curtain.image||''; var m=cimg.match(/^stage\/curtains\/curtain-([a-z0-9-]+)\.jpg$/);
     S={id:id,folder:'',curtain:!cimg?'none':(m&&CURTAINS.some(function(c){return c[0]===m[1]})?m[1]:'custom'),curtainCustom:m?'':cimg,
        hint:(d.curtain&&d.curtain.hint)||'',hintEn:(d.curtain&&d.curtain.hintEn)||'',theme:d.theme||'theater',
-       plate:d.plate||'',listTitle:d.listTitle||'',footer:d.footer||'',
-       tracks:(d.tracks||[]).map(function(t){ return {label:t.label||'',title:t.title||'',subtitle:t.subtitle||'',genre:t.genre||'',artist:t.artist||'',note:t.note||'',src:strip(t.src),art:strip(t.art),dur:t.dur||0,peaks:t.peaks||null}; })};
+       plate:d.plate||'',listTitle:d.listTitle||'',footer:d.footer||'',zoom:d.artMotion==='zoom',
+       tracks:(d.tracks||[]).map(function(t){ return {label:t.label||'',title:t.title||'',subtitle:t.subtitle||'',genre:t.genre||'',artist:t.artist||'',note:t.note||'',src:strip(t.src),art:strip(t.art),arts:(t.arts||[]).map(strip).join('\n'),artInterval:t.artInterval?String(t.artInterval):'',dur:t.dur||0,peaks:t.peaks||null}; })};
     if(!S.tracks.length) S.tracks=[newTrack()];
     renderAll(); reloadPreview(); msg('<b>'+esc(id)+'.json</b>을 불러왔습니다. 고친 뒤 다시 내려받아 덮어쓰세요.');
   }).catch(function(e){ msg('불러오지 못했습니다 ('+esc(e.message||e)+'). 이름을 확인하거나, 올린 지 얼마 안 됐다면 1~2분 뒤 다시 해 보세요.',false); });
@@ -375,6 +381,7 @@ function renderAll(){
   bindField('hint','hint'); bindField('hintEn','hintEn'); bindField('plate','plate'); bindField('listTitle','listTitle'); bindField('footer','footer');
   $('folder').placeholder='stage/'+(S.id||'목록이름')+'/';
   $('folder').addEventListener('input',function(){ this.dataset.touched=1; });
+  $('zoom').checked=!!S.zoom; $('zoom').onchange=function(){ S.zoom=this.checked; changed(); };
   renderCurtains(); renderThemes(); renderTracks(); changed();
 }
 S=restore(); renderAll(); booting=false; reloadPreview();
