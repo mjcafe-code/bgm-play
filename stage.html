@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.6.1 · 빠진 박수 다시 보내기 · v0.6 · 곡마다 박수 (Applause) · v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.6.2 · 박수 수를 claps로 보냄 (Apps Script가 c를 막음) · v0.6.1 · 빠진 박수 다시 보내기 · v0.6 · 곡마다 박수 (Applause) · v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -669,7 +669,7 @@ function apFlush(){
   var i=-1; for(var k=0;k<D.tracks.length;k++) if(AP.mine[k]>AP.sent[k]){ i=k; break; }
   if(i<0) return;
   AP.busy=true; var c=AP.mine[i];
-  apApi({action:'clap',list:AP.list,voter:apVoter(),track:D.tracks[i]._ap,c:c})
+  apApi({action:'clap',list:AP.list,voter:apVoter(),track:D.tracks[i]._ap,claps:c})
     .then(function(d){ if(+((d.mine||{})[D.tracks[i]._ap]||0)<c){ throw new Error('not-saved'); } apTake(d); })
     .catch(function(){ AP.tmr=setTimeout(apFlush,4000); })
     .then(function(){ AP.busy=false; if(AP.mine.some(function(m,k){ return m>AP.sent[k]; })) AP.tmr=setTimeout(apFlush,200); });
