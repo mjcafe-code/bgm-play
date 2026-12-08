@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.6 · 곡마다 박수 (Applause) · v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.6.1 · 빠진 박수 다시 보내기 · v0.6 · 곡마다 박수 (Applause) · v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -636,7 +636,7 @@ function apInit(){
   if(!AP.on) return;
   if(AP.demo) listName='preview';
   AP.list=listName; root.classList.add('ap-on');
-  D.tracks.forEach(function(t,i){ t._ap=apKey(t); AP.mine[i]=Math.min(AP_MAX,+(apStore(AP.list+':'+t._ap)||0)); AP.sent[i]=AP.mine[i]; });
+  D.tracks.forEach(function(t,i){ t._ap=apKey(t); AP.mine[i]=Math.min(AP_MAX,+(apStore(AP.list+':'+t._ap)||0)); AP.sent[i]=Math.min(AP.mine[i],+(apStore(AP.list+':'+t._ap+':ok')||0)); });
   AP.open=AP.mine.some(function(c){ return c>0; });
   [].forEach.call(document.querySelectorAll('.mjs-clap .mjs-cbtn'),function(b){ b.onclick=function(e){ e.stopPropagation(); apClap(+b.dataset.ap,b); }; });
   $('apNowBtn').onclick=function(){ apClap(cur,$('apNowBtn')); };
@@ -645,7 +645,12 @@ function apInit(){
   if(!AP.demo) apApi({action:'results',list:AP.list,voter:apVoter()}).then(apTake).catch(function(){});
 }
 function apTake(d){
-  D.tracks.forEach(function(t,i){ var m=+((d.mine||{})[t._ap]||0); if(m>AP.mine[i]){ AP.mine[i]=m; AP.sent[i]=m; apStore(AP.list+':'+t._ap,String(m)); } });
+  D.tracks.forEach(function(t,i){ var m=Math.min(AP_MAX,+((d.mine||{})[t._ap]||0));
+    if(m>AP.mine[i]){ AP.mine[i]=m; apStore(AP.list+':'+t._ap,String(m)); }
+    if(m>AP.sent[i]){ AP.sent[i]=m; apStore(AP.list+':'+t._ap+':ok',String(m)); } });
+  /* v0.6.1: 브라우저에는 있는데 저장소가 확인해 주지 않은 박수는 다시 보냄.
+     (저장소가 한 번이라도 받았던 박수는 ':ok'에 남아 있어서, 시트에서 지운 박수는 되살아나지 않음) */
+  if(!AP.demo&&AP.mine.some(function(c,k){ return c>AP.sent[k]; })){ clearTimeout(AP.tmr); AP.tmr=setTimeout(apFlush,300); }
   AP.open=!!d.open||AP.mine.some(function(c){ return c>0; });
   AP.ready=!!d.ready; AP.rel=d.rel||null;
   apPaint();
@@ -665,7 +670,7 @@ function apFlush(){
   if(i<0) return;
   AP.busy=true; var c=AP.mine[i];
   apApi({action:'clap',list:AP.list,voter:apVoter(),track:D.tracks[i]._ap,c:c})
-    .then(function(d){ AP.sent[i]=Math.max(AP.sent[i],c); apTake(d); })
+    .then(function(d){ if(+((d.mine||{})[D.tracks[i]._ap]||0)<c){ throw new Error('not-saved'); } apTake(d); })
     .catch(function(){ AP.tmr=setTimeout(apFlush,4000); })
     .then(function(){ AP.busy=false; if(AP.mine.some(function(m,k){ return m>AP.sent[k]; })) AP.tmr=setTimeout(apFlush,200); });
 }
