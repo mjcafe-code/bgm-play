@@ -7,7 +7,9 @@
 
 <!--
   ════════════════════════════════════════════════════════════
-  MJ BGM Player — MT2 (Multi-Track 2nd) Version v2.0.3
+  MJ BGM Player — MT2 (Multi-Track 2nd) Version v2.0.5
+  v2.0.5:  휴대폰 잠금 화면·알림에 곡 제목, 아티스트, 커버 그림 표시 (Media Session). 잠금 화면의 ⏮ ⏯ ⏭ 버튼과 위치 이동 연결
+  v2.0.4:  커튼콜이 있는 포스트에서는 [1]·[2]만으로 세 플레이어가 모두 연동. 커튼콜이 없는 포스트에서도 "전체 BGM 재생 → MT2 멈춤"이 되게 함.
   v2.0.3: 모바일에서 투명 iframe이 본문 터치를 막던 문제 수정 (버튼 크기로 줄였다가 패널 열 때만 펼침)
   v2.0.1: 두 번째 커버 레이어에 크기 지정 누락 → 큰 이미지가 잘려 보이던 문제 수정
   v2.0.2: 높이 알림 보강 — 숨김 상태의 0 높이는 보내지 않고, 보이는 순간·곡명 줄바꿈 시 다시 알림
@@ -1363,6 +1365,7 @@
     el.mobTogglePause.style.display = playing ? 'block' : 'none';
 
     el.playBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; } catch (e) {}
     el.mobPlayBtn.setAttribute('aria-label', playing ? '일시정지' : '재생');
   }
 
@@ -1486,6 +1489,49 @@
     - 진행바/타임코드 초기화
     - 트랙리스트 active 갱신
   */
+  /* ════════════════════════════════════════════════════════════
+     v2.0.5 잠금 화면 (Media Session)
+     ────────────────────────────────────────────────────────────
+     휴대폰 잠금 화면·알림 영역에 곡 정보와 커버를 보여 주고,
+     그곳의 재생/일시정지·이전·다음 버튼을 플레이어에 연결합니다.
+     (이 정보를 건네지 않으면 아이폰은 페이지 제목만 보여 주고 그림을 비워 둡니다)
+     ════════════════════════════════════════════════════════════ */
+  function imgType(url) {
+    var m = String(url || '').split('?')[0].match(/\.(png|jpe?g|webp|gif|avif)$/i);
+    if (!m) return '';
+    var e = m[1].toLowerCase();
+    return 'image/' + (e === 'jpg' ? 'jpeg' : e);
+  }
+
+  function updateMediaSession(t) {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+    try {
+      var art = [];
+      if (t.img) {
+        var type = imgType(t.img);
+        art.push(type ? { src: t.img, sizes: '512x512', type: type } : { src: t.img, sizes: '512x512' });
+      }
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.title || DEFAULT_TITLE,
+        artist: t.artist || '',
+        album: 'MJ Coffee Science',
+        artwork: art
+      });
+    } catch (e) {}
+  }
+
+  var msBound = false;
+  function bindMediaSession() {
+    if (msBound || !('mediaSession' in navigator)) return;
+    msBound = true;
+    function h(action, fn) { try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {} }
+    h('play', function() { play(); });
+    h('pause', function() { pause(); });
+    h('previoustrack', function() { markUserPicked(); prevTrack(); });
+    h('nexttrack', function() { markUserPicked(); nextTrack(); });
+    h('seekto', function(d) { if (d && isFinite(d.seekTime)) el.audio.currentTime = d.seekTime; });
+  }
+
   function loadTrack(index) {
     if (index < 0) index = state.tracks.length - 1;
     if (index >= state.tracks.length) index = 0;
@@ -1506,6 +1552,8 @@
 
     el.mobTitle.textContent = t.title;
     el.mobArtist.textContent = t.artist || '';
+
+    updateMediaSession(t);   /* v2.0.5 잠금 화면 정보 */
 
     el.seek.value = 0;
     el.mobSeek.value = 0;
@@ -1998,6 +2046,7 @@
     state.rotateSec = (optRotate !== '' && !isNaN(optRotate)) ? Math.max(0, Number(optRotate)) : DEFAULT_ROTATE;
 
     bindEvents();
+    bindMediaSession();   /* v2.0.5 */
     renderTracklist();
     loadTrack(0);
     setMode(optMode || DEFAULT_MODE);
@@ -2049,7 +2098,7 @@
       window.MJ_BGM_MT.resolveUrl('test.m4a')
   */
   window.MJ_BGM_MT = {
-    version: '2.0.3 (MT2)',
+    version: '2.0.5 (MT2)',
     baseUrl: BASE_URL,
     tracks: state.tracks,
     state: state,
