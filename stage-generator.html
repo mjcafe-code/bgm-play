@@ -6,7 +6,7 @@
 <title>MJ Stage Player Generator</title>
 <!--
   ════════════════════════════════════════════════════════════
-  MJ Stage Player Generator v1.2 (순환 그림 · 줌)
+  MJ Stage Player Generator v1.3 (곡마다 박수 켜기) · v1.2 (순환 그림 · 줌)
   · 본문 속 가로형 플레이어(stage.html)의 곡 목록(JSON)과 티스토리 삽입 코드를 만듭니다.
   · bgm-play 저장소 맨 위(stage.html 옆)에 두고 github.io 주소로 열어야
     mp3 파형·길이 계산과 미리보기가 동작합니다.
@@ -124,6 +124,9 @@ code{background:#f3ece2;padding:1px 5px;border-radius:4px;font-size:12px}
     </div>
     <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--coffee)"><input type="checkbox" id="zoom"> 그림마다 천천히 다가가는 효과 (줌 · 순환 그림과 잘 어울림)</label>
     </div>
+    <div style="margin-top:8px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--coffee)"><input type="checkbox" id="applause"> 👏 곡마다 박수 받기 (한 사람이 곡마다 5번까지 · 박수 친 사람에게만 막대 공개)</label>
+      <p class="hint" style="margin:2px 0 0 24px">박수는 목록 이름별로 모입니다. 미리보기의 박수는 연습용이라 저장되지 않습니다.</p>
+    </div>
   </div>
 
   <div class="card">
@@ -178,7 +181,7 @@ var CURTAINS=[
 var S=null;
 
 function blank(){ return {id:'',folder:'',curtain:'red',curtainCustom:'',hint:'커튼을 눌러 주세요',hintEn:'Open the curtain',theme:'theater',
-  plate:'The Curtain Call · A Special Encore',listTitle:'ENCORE PROGRAMME',footer:'MJ Music Studio & Production',zoom:false,tracks:[newTrack()]}; }
+  plate:'The Curtain Call · A Special Encore',listTitle:'ENCORE PROGRAMME',footer:'MJ Music Studio & Production',zoom:false,applause:false,tracks:[newTrack()]}; }
 function newTrack(){ return {label:'',title:'',subtitle:'',genre:'',artist:'MJcafe',note:'',src:'',art:'',arts:'',artInterval:'',dur:0,peaks:null}; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function restore(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.tracks) return s; }catch(e){} return blank(); }
@@ -246,7 +249,7 @@ function drawMini(i){
 
 /* ---------- 결과 만들기 ---------- */
 function data(){
-  var d={version:1,plate:S.plate,listTitle:S.listTitle,footer:S.footer,theme:S.theme}; if(S.zoom) d.artMotion='zoom';
+  var d={version:1,plate:S.plate,listTitle:S.listTitle,footer:S.footer,theme:S.theme}; if(S.zoom) d.artMotion='zoom'; if(S.applause) d.applause=true;
   var cp=curtainPath(); if(cp) d.curtain={image:cp,hint:S.hint,hintEn:S.hintEn};
   d.tracks=S.tracks.filter(function(t){return t.src||t.title;}).map(function(t){
     var o={label:t.label,title:t.title,subtitle:t.subtitle,genre:t.genre,artist:t.artist,note:t.note,src:path(t.src),art:path(t.art)};
@@ -355,7 +358,7 @@ $('bLoad').onclick=function(){
     var cimg=d.curtain&&d.curtain.image||''; var m=cimg.match(/^stage\/curtains\/curtain-([a-z0-9-]+)\.jpg$/);
     S={id:id,folder:'',curtain:!cimg?'none':(m&&CURTAINS.some(function(c){return c[0]===m[1]})?m[1]:'custom'),curtainCustom:m?'':cimg,
        hint:(d.curtain&&d.curtain.hint)||'',hintEn:(d.curtain&&d.curtain.hintEn)||'',theme:d.theme||'theater',
-       plate:d.plate||'',listTitle:d.listTitle||'',footer:d.footer||'',zoom:d.artMotion==='zoom',
+       plate:d.plate||'',listTitle:d.listTitle||'',footer:d.footer||'',zoom:d.artMotion==='zoom',applause:!!d.applause,
        tracks:(d.tracks||[]).map(function(t){ return {label:t.label||'',title:t.title||'',subtitle:t.subtitle||'',genre:t.genre||'',artist:t.artist||'',note:t.note||'',src:strip(t.src),art:strip(t.art),arts:(t.arts||[]).map(strip).join('\n'),artInterval:t.artInterval?String(t.artInterval):'',dur:t.dur||0,peaks:t.peaks||null}; })};
     if(!S.tracks.length) S.tracks=[newTrack()];
     renderAll(); reloadPreview(); msg('<b>'+esc(id)+'.json</b>을 불러왔습니다. 고친 뒤 다시 내려받아 덮어쓰세요.');
@@ -382,6 +385,7 @@ function renderAll(){
   $('folder').placeholder='stage/'+(S.id||'목록이름')+'/';
   $('folder').addEventListener('input',function(){ this.dataset.touched=1; });
   $('zoom').checked=!!S.zoom; $('zoom').onchange=function(){ S.zoom=this.checked; changed(); };
+  $('applause').checked=!!S.applause; $('applause').onchange=function(){ S.applause=this.checked; changed(); };
   renderCurtains(); renderThemes(); renderTracks(); changed();
 }
 S=restore(); renderAll(); booting=false; reloadPreview();

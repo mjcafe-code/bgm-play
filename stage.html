@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MJ Stage Player</title>
-<!-- MJ Stage Player v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
+<!-- MJ Stage Player v0.6 · 곡마다 박수 (Applause) · v0.5 · 앨범아트 순환 디스플레이 · v0.4 · 장르 줄 추가 · v0.3 · 한 번에 한 플레이어만 · 생성기 미리보기 · Classic 테마 · MJ Music Studio · © MJ Coffee Science -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+KR:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -184,6 +184,71 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mjs.theme-classic .mjs-mode button.is-on{background:linear-gradient(180deg,#f2f2f3,#bdbdc0)}
 .mjs.theme-classic .mjs-row:hover{background:#28282b}
 
+/* ---------- v0.6 박수 (Applause) ---------- */
+.mjs-item{position:relative;display:flex;align-items:stretch;background:var(--row);border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+.mjs-item:last-child{border-bottom:0}
+.mjs-item:hover{background:#2c1b12}
+.mjs-item.is-on{background:var(--row-on);box-shadow:inset 3px 0 0 var(--accent)}
+.mjs-item .mjs-row{flex:1;min-width:0;background:transparent!important;border-bottom:0;box-shadow:none!important}
+.mjs-rt-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--accent)}
+.mjs-clap{flex:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 12px 0 2px}
+.mjs.ap-on .mjs-clap{display:flex}
+.mjs-cbtn{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;
+  border:1px solid rgba(226,184,102,.55);background:rgba(0,0,0,.25);transition:transform .12s,background .2s}
+.mjs-cbtn:hover{background:rgba(226,184,102,.18)}
+.mjs-cbtn:active{transform:scale(.9)}
+.mjs-cbtn.is-full{background:linear-gradient(180deg,#f0dcaa,#c9a45c);border-color:#f0dcaa;cursor:default}
+.mjs-cbtn.is-hit{animation:mjsHit .3s ease-out}
+@keyframes mjsHit{40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.mjs-cdots{display:flex;gap:3px}
+.mjs-cdots i{display:block;width:4px;height:4px;border-radius:50%;background:rgba(226,184,102,.22);transition:background .2s}
+.mjs-cdots i.on{background:var(--accent);box-shadow:0 0 4px rgba(255,200,110,.7)}
+.mjs-abar{position:absolute;left:48px;right:66px;bottom:5px;height:3px;border-radius:2px;background:rgba(243,230,207,.08);display:none;pointer-events:none}
+.mjs-abar b{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#9a6d22,#e2b866,#ffe2a0);box-shadow:0 0 6px rgba(255,200,110,.45);transition:width 1s cubic-bezier(.3,.8,.3,1)}
+.mjs.ap-show .mjs-abar{display:block}
+.mjs.ap-show .mjs-item .mjs-row{padding-bottom:13px}
+.mjs-pop{position:absolute;left:50%;top:0;pointer-events:none;font-size:15px;transform:translate(-50%,0);animation:mjsPop .9s ease-out forwards;z-index:5}
+@keyframes mjsPop{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-34px) scale(1.1)}}
+/* 지금 곡 박수 (곡 정보 안) */
+.mjs-applaud{display:none;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(201,164,92,.25)}
+.mjs.ap-on .mjs-applaud{display:flex}
+.mjs-applaud .mjs-cbtn{width:40px;height:40px;font-size:19px}
+.mjs-applaud .mjs-cdots i{width:6px;height:6px}
+.mjs-ap-txt{font-size:12px;color:var(--muted);line-height:1.45}
+.mjs-ap-txt em{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--accent)}
+/* 목록 머리의 결과 버튼 */
+.mjs-list-head .mjs-ap-open{display:none;font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.16em;color:var(--accent);padding:0 0 0 12px}
+.mjs.ap-on .mjs-list-head .mjs-ap-open{display:inline}
+.mjs-list-head .mjs-hr{display:flex;align-items:center}
+/* 커튼콜 결과판 (무대 위, 수직 막대) */
+.mjs-ov{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:4% 5% 3%;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,214,140,.16),transparent 60%),rgba(16,8,4,.86)}
+.mjs-ov.is-on{opacity:1;visibility:visible}
+.mjs-ov-x{position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:50%;color:var(--accent);font-size:16px;border:1px solid rgba(226,184,102,.4)}
+.mjs-ov-h{text-align:center;font-family:Cinzel,serif;letter-spacing:.24em;font-size:12px;color:var(--accent)}
+.mjs-ov-h small{display:block;font-family:'Noto Serif KR',serif;letter-spacing:.04em;font-size:12px;color:var(--muted);margin-top:3px}
+.mjs-ov-cols{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;margin-top:3%;border-bottom:1px solid rgba(226,184,102,.55);padding:0 2%}
+.mjs-ov-col{flex:1;max-width:90px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer}
+.mjs-ov-bar{width:56%;min-height:3px;height:0;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#9a6d22,#e2b866 60%,#ffe9b8);
+  box-shadow:0 0 14px rgba(255,200,110,.4);transition:height 1.4s cubic-bezier(.3,.8,.3,1)}
+.mjs-ov-col.is-sel .mjs-ov-bar{box-shadow:0 0 0 2px #fff3d0,0 0 18px rgba(255,220,150,.8)}
+.mjs-ov-mine{font-size:16px;line-height:1;margin-bottom:5px;color:var(--accent);min-height:16px;letter-spacing:1px;text-shadow:0 0 6px rgba(255,200,110,.6)}
+.mjs-ov-nums{display:flex;justify-content:center;gap:4%;padding:0 2%;margin-top:4px}
+.mjs-ov-nums span{flex:1;max-width:90px;text-align:center;font-family:VT323,monospace;font-size:17px;color:var(--faint);cursor:pointer}
+.mjs-ov-nums span.is-sel{color:var(--lcd)}
+.mjs-ov-cap{text-align:center;margin-top:6px;min-height:2.6em}
+.mjs-ov-cap b{display:block;font-family:Cinzel,serif;font-size:15px;color:#fbefd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjs-ov-cap i{display:block;font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjs-ov-msg{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.8;color:#eadbc1;word-break:keep-all}
+.mjs-ov-msg em{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--accent)}
+.mjs.is-narrow .mjs-ov{padding:3% 4% 2%}
+.mjs.is-narrow .mjs-ov-cap b,.mjs.is-narrow .mjs-ov-cap i{font-size:13px}
+.mjs.is-narrow .mjs-ov-msg{font-size:12.5px;line-height:1.6}
+.mjs.is-narrow .mjs-abar{right:58px}
+.mjs.theme-classic .mjs-item:hover{background:#28282b}
+.mjs.theme-classic .mjs-cbtn{border-color:rgba(200,200,200,.45)}
+.mjs.theme-classic .mjs-cbtn.is-full{background:linear-gradient(180deg,#f2f2f3,#bdbdc0);border-color:#f2f2f3}
+
 @media (prefers-reduced-motion:reduce){.mjs-row.is-on .mjs-rt-in{animation:none;padding-left:0}.mjs-hint{animation:none}}
 /* narrow */
 .mjs.is-narrow .mjs-cab{padding:10px;border-radius:14px}
@@ -211,7 +276,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="mjs-screw"></span>
     </div>
     <div class="mjs-body">
-      <div class="mjs-art" id="art"><div class="mjs-art-bg" id="artBg"></div><img id="artA" alt=""><img id="artB" class="is-back" alt=""><div class="mjs-dots" id="dots"></div></div>
+      <div class="mjs-art" id="art"><div class="mjs-art-bg" id="artBg"></div><img id="artA" alt=""><img id="artB" class="is-back" alt=""><div class="mjs-dots" id="dots"></div><div class="mjs-ov" id="apOv" aria-live="polite"></div></div>
       <div class="mjs-side">
         <div class="mjs-lcd">
           <div class="mjs-read">
@@ -246,12 +311,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <div class="mjs-sub" id="iSub"></div>
           <div class="mjs-genre" id="iGenre"></div>
           <div class="mjs-artist" id="iArtist"></div>
+          <div class="mjs-applaud" id="apNow"><button type="button" class="mjs-cbtn" id="apNowBtn" aria-label="이 곡에 박수">👏</button><span class="mjs-cdots" id="apNowDots"><i></i><i></i><i></i><i></i><i></i></span><span class="mjs-ap-txt" id="apNowTxt"></span></div>
           <div class="mjs-note" id="iNote"></div>
         </div>
       </div>
     </div>
     <div class="mjs-list" id="list">
-      <div class="mjs-list-head"><span id="listTitle">PROGRAMME</span><span id="listCount"></span></div>
+      <div class="mjs-list-head"><span id="listTitle">PROGRAMME</span><span class="mjs-hr"><span id="listCount"></span><button type="button" class="mjs-ap-open" id="apOpen">▮▮ APPLAUSE</button></span></div>
       <div id="rows"></div>
     </div>
     <div class="mjs-foot"><span id="footL">MJ Music Studio &amp; Production</span><span>© MJ Coffee Science</span></div>
@@ -312,10 +378,13 @@ function build(){
   if(D.footer) $('footL').textContent=D.footer;
   var h='';
   D.tracks.forEach(function(t,i){
-    h+='<button class="mjs-row" data-i="'+i+'"><span class="mjs-no">'+('0'+(i+1)).slice(-2)+'</span>'+
+    h+='<div class="mjs-item"><button class="mjs-row" data-i="'+i+'"><span class="mjs-no">'+('0'+(i+1)).slice(-2)+'</span>'+
        '<span class="mjs-eq"><i></i><i></i><i></i></span>'+
-       '<span class="mjs-rt"><span class="mjs-rt-in">'+esc(t.title)+(t.subtitle?' — '+esc(t.subtitle):'')+'<small>'+esc(t.artist||'')+'</small></span></span>'+
-       '<span class="mjs-dur" id="d'+i+'">'+(t.dur?fmt(t.dur):'-:--')+'</span></button>';
+       '<span class="mjs-rt"><span class="mjs-rt-in">'+esc(t.title)+(t.subtitle?' — <span class="mjs-rt-sub">'+esc(t.subtitle)+'</span>':'')+'<small>'+esc(t.artist||'')+'</small></span></span>'+
+       '<span class="mjs-dur" id="d'+i+'">'+(t.dur?fmt(t.dur):'-:--')+'</span></button>'+
+       '<span class="mjs-clap"><button type="button" class="mjs-cbtn" data-ap="'+i+'" aria-label="'+esc(t.title)+(t.subtitle?' — '+esc(t.subtitle):'')+'에 박수">👏</button>'+
+       '<span class="mjs-cdots" id="apd'+i+'"><i></i><i></i><i></i><i></i><i></i></span></span>'+
+       '<i class="mjs-abar"><b id="apb'+i+'"></b></i></div>';
   });
   $('rows').innerHTML=h;
   [].forEach.call(document.querySelectorAll('.mjs-row'),function(b){ b.onclick=function(){ select(+b.dataset.i,true); }; });
@@ -324,6 +393,7 @@ function build(){
     if(D.curtain.hint) $('hintTxt').innerHTML=esc(D.curtain.hint)+(D.curtain.hintEn?'<em>'+esc(D.curtain.hintEn)+'</em>':'');
   } else { openNow(); }
   if(D.listOpen===false) $('list').classList.add('is-hidden');
+  apInit();
 }
 
 /* ---------- v0.5 앨범아트 순환 디스플레이 ----------
@@ -388,11 +458,11 @@ function select(i,play){
   $('iArtist').textContent=t.artist?('— '+t.artist):''; $('iNote').innerHTML=nl(t.note||'');
   $('lcdTrk').textContent='TRK '+('0'+(cur+1)).slice(-2)+'/'+('0'+D.tracks.length).slice(-2);
   [].forEach.call(document.querySelectorAll('.mjs-row'),function(r){
-    var on=+r.dataset.i===cur; r.classList.toggle('is-on',on);
+    var on=+r.dataset.i===cur; r.classList.toggle('is-on',on); r.parentNode.classList.toggle('is-on',on);
     if(on){ var w=r.querySelector('.mjs-rt-in'); r.style.setProperty('--mq',Math.max(10,(w.textContent.length*0.32+8))+'s'); }
   });
   if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:t.title+(t.subtitle?' — '+t.subtitle:''),artist:t.artist||'',album:D.plate||'MJ Music Studio',artwork:[{src:t.art}]}); }catch(e){} }
-  drawWave(); updTime();
+  drawWave(); updTime(); apPaint();
   if(play) doPlay();
 }
 
@@ -447,7 +517,7 @@ au.addEventListener('timeupdate',updTime);
 au.addEventListener('loadedmetadata',function(){ durs[cur]=au.duration; $('d'+cur).textContent=fmt(au.duration); setGenre(); updTime(); });
 /* 장르 · 곡 길이 줄 (genre가 있을 때만) */
 function setGenre(){ var t=D.tracks[cur],g=t.genre||'',d=durs[cur]||t.dur; $('iGenre').textContent=g?(g+(d?' · '+fmt(d):'')):''; }
-au.addEventListener('ended',function(){ if(mode==='one'){ au.currentTime=0; doPlay(); } else select(cur+1,true); });
+au.addEventListener('ended',function(){ if(mode==='one'){ au.currentTime=0; doPlay(); } else { if(AP.on&&cur===D.tracks.length-1) apShow(true); select(cur+1,true); } });
 $('bPlay').onclick=toggle;
 $('bPrev').onclick=function(){ if(au.currentTime>3){ au.currentTime=0; } else select(cur-1,!au.paused); };
 $('bNext').onclick=function(){ select(cur+1,!au.paused); };
@@ -538,6 +608,145 @@ function drawSpec(){
     var cy=Math.min(S-1,Math.round(caps[b]*S)); if(caps[b]>.02){ g.shadowBlur=6; g.fillStyle='#ffe9b0'; g.fillRect(b*cw+1,h-(cy+1)*sh+1,cw-2.5,2); }
   }
   g.shadowBlur=0;
+}
+
+/* ---------- v0.6 박수 (Applause) ----------
+   켜기  · JSON에 "applause": true  (또는 주소에 &applause=1)
+         · 아래 APPLAUSE_API에 stage-applause.gs의 웹 앱 URL(…/exec)
+   동작  · 곡마다 박수 최대 5번. 누를 때마다 박수 소리.
+         · 박수는 무대 목록 이름(list=)으로 모이고, 곡은 "제목 | 서브타이틀 | 파일 이름"으로 구분.
+         · 막대는 박수를 한 번이라도 친 사람에게만 열림. 숫자 없이 상대 크기만.
+         · 마지막 곡이 끝나면(전체 반복일 때) 무대 위에 결과판(수직 막대)이 올라옴.
+           목록 머리의 [▮▮ APPLAUSE]로 언제든 열 수 있음. */
+var APPLAUSE_API='https://script.google.com/macros/s/AKfycbx9EaBpzrzABMbmKuRtV-IrL9ZmqtKatjle7npWtwTcWRHnug5_a6RNv-ZD9LPbbV-I/exec';   /* 박수 저장소 (stage-applause.gs 웹 앱) */
+var AP={on:false,demo:false,list:'',mine:[],rel:null,open:false,ready:false,sent:[],tmr:null,busy:false,sel:-1,ovOn:false};
+var AP_MAX=5, AP_PRE='mj-stage-applause:';
+function apStore(k,v){ if(AP.demo) return null; try{ if(v===undefined) return localStorage.getItem(AP_PRE+k); localStorage.setItem(AP_PRE+k,v); }catch(e){ return null; } }
+function apVoter(){ var id=apStore('voter'); if(!id){ id=Date.now().toString(36)+Math.random().toString(36).slice(2,10); apStore('voter',id); } return id; }
+function apKey(t){ var f=String(t.file||t.src||'').split('?')[0].split('#')[0].split('/').pop(); try{ f=decodeURIComponent(f); }catch(e){}
+  return [t.title||'',t.subtitle||'',f].join(' | ').replace(/\s+/g,' ').trim(); }
+function apApi(params){
+  var u=APPLAUSE_API+'?'+Object.keys(params).map(function(k){ return k+'='+encodeURIComponent(params[k]); }).join('&');
+  return fetch(u,{method:'GET',redirect:'follow'}).then(function(r){ return r.json(); }).then(function(d){ if(!d||!d.ok) throw new Error((d&&d.error)||'error'); return d; });
+}
+function apInit(){
+  var listName=qs.get('list')||'', want=!!(D.applause||qs.get('applause')==='1');
+  AP.demo=want&&!!qs.get('preview');   /* 생성기 미리보기: 저장하지 않는 연습용 박수 */
+  AP.on=AP.demo || (want && /^[A-Za-z0-9_-]{1,60}$/.test(listName) && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APPLAUSE_API));
+  if(!AP.on) return;
+  if(AP.demo) listName='preview';
+  AP.list=listName; root.classList.add('ap-on');
+  D.tracks.forEach(function(t,i){ t._ap=apKey(t); AP.mine[i]=Math.min(AP_MAX,+(apStore(AP.list+':'+t._ap)||0)); AP.sent[i]=AP.mine[i]; });
+  AP.open=AP.mine.some(function(c){ return c>0; });
+  [].forEach.call(document.querySelectorAll('.mjs-clap .mjs-cbtn'),function(b){ b.onclick=function(e){ e.stopPropagation(); apClap(+b.dataset.ap,b); }; });
+  $('apNowBtn').onclick=function(){ apClap(cur,$('apNowBtn')); };
+  $('apOpen').onclick=function(){ apShow(!AP.ovOn); };
+  apPaint();
+  if(!AP.demo) apApi({action:'results',list:AP.list,voter:apVoter()}).then(apTake).catch(function(){});
+}
+function apTake(d){
+  D.tracks.forEach(function(t,i){ var m=+((d.mine||{})[t._ap]||0); if(m>AP.mine[i]){ AP.mine[i]=m; AP.sent[i]=m; apStore(AP.list+':'+t._ap,String(m)); } });
+  AP.open=!!d.open||AP.mine.some(function(c){ return c>0; });
+  AP.ready=!!d.ready; AP.rel=d.rel||null;
+  apPaint();
+}
+function apClap(i,btn){
+  if(!AP.on||AP.mine[i]>=AP_MAX) return;
+  AP.mine[i]++; AP.open=true; apStore(AP.list+':'+D.tracks[i]._ap,String(AP.mine[i]));
+  apSound(); apPop(btn);
+  /* 내 박수를 바로 막대에 반영 (서버 결과가 오기 전 임시) */
+  if(AP.demo){ var mx=Math.max.apply(null,AP.mine)||1; AP.ready=true; AP.rel={}; D.tracks.forEach(function(t,k){ AP.rel[t._ap]=Math.round(AP.mine[k]*100/mx); }); }
+  apPaint();
+  if(!AP.demo){ clearTimeout(AP.tmr); AP.tmr=setTimeout(apFlush,900); }
+}
+function apFlush(){
+  if(AP.busy) { AP.tmr=setTimeout(apFlush,500); return; }
+  var i=-1; for(var k=0;k<D.tracks.length;k++) if(AP.mine[k]>AP.sent[k]){ i=k; break; }
+  if(i<0) return;
+  AP.busy=true; var c=AP.mine[i];
+  apApi({action:'clap',list:AP.list,voter:apVoter(),track:D.tracks[i]._ap,c:c})
+    .then(function(d){ AP.sent[i]=Math.max(AP.sent[i],c); apTake(d); })
+    .catch(function(){ AP.tmr=setTimeout(apFlush,4000); })
+    .then(function(){ AP.busy=false; if(AP.mine.some(function(m,k){ return m>AP.sent[k]; })) AP.tmr=setTimeout(apFlush,200); });
+}
+function apRel(){
+  /* 서버의 상대 크기. 아직 반영 안 된 내 박수는 덧붙여 보이지 않음(숫자가 숨겨져 있으므로 서버 값 그대로) */
+  return D.tracks.map(function(t){ return (AP.rel&&AP.rel[t._ap])||0; });
+}
+function apPaint(){
+  if(!AP.on) return;
+  var show=AP.open&&AP.ready&&!!AP.rel; root.classList.toggle('ap-show',show);
+  var rel=apRel();
+  D.tracks.forEach(function(t,i){
+    var dots=$('apd'+i).children; for(var k=0;k<AP_MAX;k++) dots[k].classList.toggle('on',k<AP.mine[i]);
+    var b=document.querySelector('.mjs-cbtn[data-ap="'+i+'"]'); b.classList.toggle('is-full',AP.mine[i]>=AP_MAX);
+    b.title=AP.mine[i]>=AP_MAX?'박수 5번을 모두 보냈어요':'박수 ('+AP.mine[i]+'/5)';
+    $('apb'+i).style.width=(show?rel[i]:0)+'%';
+  });
+  var m=AP.mine[cur]||0, nd=$('apNowDots').children;
+  for(var k2=0;k2<AP_MAX;k2++) nd[k2].classList.toggle('on',k2<m);
+  $('apNowBtn').classList.toggle('is-full',m>=AP_MAX);
+  $('apNowTxt').innerHTML = m>=AP_MAX ? '이 곡에 박수 5번을 모두 보내셨어요<br><em>Bravo, thank you!</em>'
+    : m>0 ? '이 곡에 박수 '+m+'번 · 5번까지 칠 수 있어요'+(AP.open&&!AP.ready?'<br><em>박수를 모으는 중이에요</em>':'')
+    : '마음에 드시면 박수를 보내 주세요 · 곡마다 5번까지<br><em>Applaud this piece</em>';
+  if(AP.ovOn) apOvFill(false);
+  setTimeout(postH,30);
+}
+function apShow(on){
+  AP.ovOn=on; $('apOv').classList.toggle('is-on',on);
+  if(on){ if(AP.sel<0){ var rel=apRel(),best=0; rel.forEach(function(v,i){ if(v>rel[best]) best=i; }); AP.sel=AP.open?best:cur; } apOvFill(true); }
+}
+function apOvFill(anim){
+  var ov=$('apOv'),N=D.tracks.length,h='<button type="button" class="mjs-ov-x" id="apX" aria-label="닫기">×</button>'+
+    '<div class="mjs-ov-h">CURTAIN CALL · APPLAUSE<small>오늘 무대의 박수'+(AP.open&&AP.ready&&AP.rel?' · 막대 위 ● 는 내 박수':'')+'</small></div>';
+  if(!AP.open){
+    h+='<div class="mjs-ov-msg"><div>오늘의 무대는 어떠셨나요?<br>곡마다 박수를 보내 주시면 (5번까지)<br>객석의 박수가 이 무대에 열립니다.<br><em>Your applause opens the curtain call.</em></div></div>';
+  } else if(!AP.ready||!AP.rel){
+    h+='<div class="mjs-ov-msg"><div>박수 고맙습니다.<br>객석의 박수를 모으는 중이에요.<br>조금 더 모이면 이 자리에 막대가 열립니다.<br><em>Thank you for your applause.</em></div></div>';
+  } else {
+    var rel=apRel(),c='',n='';
+    for(var i=0;i<N;i++){
+      var mine=AP.mine[i]?new Array(AP.mine[i]+1).join('●'):'';
+      c+='<div class="mjs-ov-col'+(i===AP.sel?' is-sel':'')+'" data-k="'+i+'"><span class="mjs-ov-mine" title="내 박수">'+mine+'</span><span class="mjs-ov-bar" data-h="'+Math.max(2,rel[i])+'"></span></div>';
+      n+='<span class="'+(i===AP.sel?'is-sel':'')+'" data-k="'+i+'">'+('0'+(i+1)).slice(-2)+'</span>';
+    }
+    var t=D.tracks[AP.sel]||D.tracks[0];
+    h+='<div class="mjs-ov-cols">'+c+'</div><div class="mjs-ov-nums">'+n+'</div>'+
+       '<div class="mjs-ov-cap"><b>'+esc(t.title)+'</b><i>'+esc(t.subtitle||'')+'</i></div>';
+  }
+  ov.innerHTML=h;
+  $('apX').onclick=function(e){ e.stopPropagation(); apShow(false); };
+  [].forEach.call(ov.querySelectorAll('[data-k]'),function(el){ el.onclick=function(){ AP.sel=+el.dataset.k; apOvFill(false); }; });
+  var bars=ov.querySelectorAll('.mjs-ov-bar');
+  function grow(){ [].forEach.call(bars,function(b){ b.style.height=b.dataset.h+'%'; }); }
+  if(anim) requestAnimationFrame(function(){ requestAnimationFrame(grow); });
+  else { [].forEach.call(bars,function(b){ b.style.transition='none'; }); grow(); }
+}
+/* 박수 소리: 손뼉 여러 번이 겹친 짧은 소리 (음악 분석기와는 따로) */
+var apCtx=null;
+function apSound(){
+  if(muted) return;
+  try{
+    var c=ctx||apCtx; if(!c){ var AC=window.AudioContext||window.webkitAudioContext; c=apCtx=new AC(); }
+    if(c.state==='suspended') c.resume();
+    var t0=c.currentTime, len=Math.floor(c.sampleRate*.09);
+    for(var k=0;k<5;k++){
+      var buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+      for(var j=0;j<len;j++) d[j]=(Math.random()*2-1)*Math.pow(1-j/len,5);
+      var s=c.createBufferSource(); s.buffer=buf;
+      var f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1100+Math.random()*1300; f.Q.value=.9;
+      var g=c.createGain(); g.gain.value=(.22+Math.random()*.12)*Math.max(.35,vol);
+      s.connect(f); f.connect(g); g.connect(c.destination);
+      s.start(t0+k*.035+Math.random()*.02);
+    }
+  }catch(e){}
+}
+function apPop(btn){
+  if(!btn) return;
+  btn.classList.remove('is-hit'); void btn.offsetWidth; btn.classList.add('is-hit');
+  var p=document.createElement('span'); p.className='mjs-pop'; p.textContent='👏';
+  p.style.setProperty('--dx',(Math.random()*24-12)+'px'); btn.appendChild(p);
+  setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); },950);
 }
 
 /* ---------- init ---------- */
