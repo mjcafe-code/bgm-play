@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "plate": "CHRISTMAS CONCERT 2026",
+  "listTitle": "SHARE · CARRY · KEEP",
+  "footer": "MJ Music Studio & Production",
+  "theme": "theater",
+  "artMotion": "zoom",
+  "applause": true,
+  "curtain": {
+    "image": "notes/christmas-2026/christmas-concert-curtain.jpg",
+    "hint": "커튼을 눌러 주세요",
+    "hintEn": "Open the curtain"
+  },
+  "tracks": [
+    {
+      "label": "TRACK 01",
+      "title": "Le Quartier des Pères Noël",
+      "subtitle": "산타들이 사는 동네 · The Joy We Share",
+      "genre": "French Jazz Waltz · Female Duet",
+      "artist": "MJcafe",
+      "note": "산타를 기다리던 우리가 어느새 누군가의 산타가 되는 사랑스러운 프렌치 재즈 왈츠.\nA delightful French jazz waltz about how we once waited for Santa and grew up to become someone’s Santa ourselves.",
+      "src": "https://mjcafe-code.github.io/bgm-play/Track-01_Le_Quartier_des_Peres_Noel.mp3",
+      "art": "notes/christmas-2026/cover-01.jpg",
+      "arts": [
+        "notes/christmas-2026/cover-01-02.jpg",
+        "notes/christmas-2026/cover-01-03.jpg",
+        "notes/christmas-2026/cover-01-04.jpg",
+        "notes/christmas-2026/cover-01-05.jpg",
+        "notes/christmas-2026/cover-01-06.jpg",
+        "notes/christmas-2026/cover-01-07.jpg",
+        "notes/christmas-2026/cover-01-08.jpg",
+        "notes/christmas-2026/cover-01-09.jpg",
+        "notes/christmas-2026/cover-01-10.jpg"
+      ],
+      "artInterval": 20,
+      "dur": 371.4,
+      "peaks": [0.3,0.25,0.35,0.41,0.47,0.24,0.61,0.3,0.3,0.39,0.34,0.36,0.33,0.16,0.22,0.32,0.3,0.48,0.49,0.56,0.51,0.5,0.56,0.45,0.59,0.49,0.5,0.6,0.42,0.45,0.56,0.24,0.68,0.61,0.54,0.48,0.67,0.62,0.69,0.55,0.64,0.64,0.48,0.53,0.57,0.49,0.46,0.46,0.55,0.56,0.39,0.49,0.39,0.16,0.17,0.35,0.59,0.63,0.65,0.6,0.66,0.66,0.74,0.74,0.63,0.76,0.6,0.56,0.65,0.65,0.68,0.7,0.68,0.69,0.68,0.67,0.66,0.43,0.37,0.5,0.54,0.32,0.51,0.27,0.64,0.66,0.64,0.49,0.54,0.71,0.55,0.54,0.66,0.37,0.38,0.37,0.59,0.45,0.52,0.53,0.77,0.7,0.74,0.69,0.63,0.7,0.67,0.75,0.7,0.65,0.69,0.6,0.57,0.73,0.71,0.73,0.82,0.75,0.78,0.7,0.63,0.76,0.59,0.45,0.52,0.52,0.32,0.61,0.43,0.26,0.36,0.25,0.42,0.2,0.37,0.34,0.47,0.34,0.26,0.45,0.37,0.29,0.31,0.31,0.3,0.18,0.49,0.44,0.48,0.37,0.43,0.53,0.5,0.52,0.28,0.27,0.09,0.24,0.62,0.75,0.74,0.74,0.71,0.76,0.74,0.78,0.77,0.71,0.69,0.66,0.79,0.78,0.79,0.77,0.8,0.78,0.7,0.7,0.44,0.36,0.35,0.27,0.41,0.33,0.54,0.47,0.44,0.63,0.59,0.72,0.82,0.86,1,0.73,0.75,0.32,0.31,0.16,0.4,0.06]
+    },
+    {
+      "label": "TRACK 02",
+      "title": "From Stone to Stars",
+      "subtitle": "A Journey to the Light Within",
+      "genre": "Cinematic Symphonic Rock · Stadium Concert",
+      "artist": "MJcafe",
+      "note": "돌에서 별까지, 꿈과 도전으로 이어온 인류의 위대한 여정을 노래하는 시네마틱 록.\nA cinematic rock anthem celebrating humanity’s extraordinary journey of dreams and daring, from stone to stars.",
+      "src": "https://mjcafe-code.github.io/bgm-play/Track-02_From_Stone_to_Stars.mp3",
+      "art": "notes/christmas-2026/cover-02.jpg",
+      "arts": [
+        "notes/christmas-2026/cover-02-02.jpg",
+        "notes/christmas-2026/cover-02-03.jpg",
+        "notes/christmas-2026/cover-02-04.jpg",
+        "notes/christmas-2026/cover-02-05.jpg",
+        "notes/christmas-2026/cover-02-06.jpg",
+        "notes/christmas-2026/cover-02-07.jpg",
+        "notes/christmas-2026/cover-02-08.jpg",
+        "notes/christmas-2026/cover-02-09.jpg",
+        "notes/christmas-2026/cover-02-10.jpg",
+        "notes/christmas-2026/cover-02-11.jpg"
+      ],
+      "artInterval": 25,
+      "dur": 478,
+      "peaks": [0.09,0.26,0.24,0.39,0.41,0.24,0.11,0.19,0.19,0.39,0.37,0.37,0.63,0.42,0.47,0.62,0.61,0.6,0.66,0.6,0.36,0.23,0.44,0.27,0.27,0.36,0.28,0.27,0.33,0.35,0.3,0.29,0.26,0.36,0.5,0.59,0.51,0.44,0.44,0.46,0.45,0.39,0.63,0.39,0.36,0.61,0.6,0.62,0.57,0.69,0.73,0.62,0.66,0.6,0.61,0.62,0.64,0.67,0.67,0.68,0.68,0.74,0.67,0.62,0.66,0.65,0.64,0.59,0.58,0.64,0.58,0.63,0.59,0.59,0.54,0.28,0.36,0.34,0.25,0.32,0.25,0.36,0.39,0.41,0.44,0.6,0.64,0.6,0.64,0.68,0.65,0.68,0.75,0.69,0.7,0.69,0.66,0.77,0.75,0.78,0.76,0.75,0.76,0.77,0.84,0.81,0.73,0.79,0.74,0.8,0.8,0.83,0.65,0.69,0.75,0.8,0.81,0.84,0.87,0.8,0.66,0.16,0.33,0.19,0.22,0.37,0.24,0.15,0.27,0.48,0.57,0.55,0.59,0.61,0.73,0.79,0.78,0.83,0.8,0.86,0.84,0.86,0.91,0.93,0.89,0.89,0.82,0.86,0.8,0.9,0.85,0.83,0.84,0.79,0.78,0.71,0.7,0.98,0.83,0.83,0.82,0.85,0.95,0.95,0.54,0.29,0.37,0.4,0.31,0.2,0.18,0.38,0.3,0.37,0.45,0.16,0.55,0.9,0.92,0.94,0.88,0.87,0.95,0.93,0.92,0.88,0.57,0.53,0.23,0.28,0.53,0.45,0.18,0.41,0.15,0.3,0.37,0.38,1,0.78]
+    },
+    {
+      "label": "TRACK 03",
+      "title": "Los sueños nunca envejecen",
+      "subtitle": "꿈은 결코 나이를 먹지 않는다 · El sueño que me dibuja",
+      "genre": "Melodic Latin Rock · Blues · Latin Groove",
+      "artist": "MJcafe",
+      "note": "세월이 흘러도 늙지 않는 꿈과 동심을 노래하는 열정과 행복의 라틴 팝.\nA joyful, passionate Latin pop celebration of dreams that never grow old and the child within us all.",
+      "src": "https://mjcafe-code.github.io/bgm-play/Track-03_Los_suenos_nunca_envejecen.mp3",
+      "art": "notes/christmas-2026/cover-03.jpg",
+      "arts": [
+        "notes/christmas-2026/cover-03-02.jpg",
+        "notes/christmas-2026/cover-03-03.jpg",
+        "notes/christmas-2026/cover-03-04.jpg",
+        "notes/christmas-2026/cover-03-05.jpg",
+        "notes/christmas-2026/cover-03-06.jpg",
+        "notes/christmas-2026/cover-03-07.jpg",
+        "notes/christmas-2026/cover-03-08.jpg",
+        "notes/christmas-2026/cover-03-09.jpg",
+        "notes/christmas-2026/cover-03-10.jpg",
+        "notes/christmas-2026/cover-03-11.jpg"
+      ],
+      "artInterval": 25,
+      "dur": 389.6,
+      "peaks": [0.19,0.36,0.37,0.34,0.36,0.44,0.45,0.44,0.4,0.48,0.46,0.4,0.43,0.37,0.41,0.39,0.43,0.43,0.46,0.36,0.4,0.36,0.46,0.41,0.35,0.35,0.42,0.36,0.39,0.41,0.46,0.45,0.4,0.41,0.39,0.41,0.42,0.41,0.42,0.48,0.42,0.44,0.39,0.43,0.41,0.46,0.45,0.45,0.47,0.42,0.45,0.43,0.46,0.42,0.45,0.42,0.45,0.44,0.48,0.45,0.41,0.51,0.48,0.52,0.44,0.41,0.43,0.39,0.39,0.39,0.4,0.41,0.4,0.4,0.39,0.42,0.45,0.42,0.47,0.43,0.39,0.34,0.49,0.42,0.46,0.47,0.46,0.48,0.5,0.48,0.53,0.47,0.45,0.44,0.44,0.44,0.45,0.46,0.46,0.48,0.5,0.51,0.47,0.53,0.52,0.59,0.56,0.42,0.29,0.33,0.28,0.41,0.53,0.64,0.62,0.64,0.62,0.63,0.64,0.65,0.63,0.6,0.63,0.65,0.6,0.64,0.61,0.58,0.57,0.4,0.36,0.34,0.29,0.5,0.38,0.39,0.27,0.58,0.53,0.6,0.58,0.61,0.64,0.67,0.71,0.69,0.6,0.65,0.58,0.69,0.56,0.71,0.78,0.74,0.68,0.67,0.68,0.71,0.74,0.72,0.73,0.72,0.75,0.7,0.74,0.71,0.71,0.71,0.77,0.76,0.76,0.49,0.51,0.44,0.34,0.2,0.35,0.29,0.7,0.56,0.57,0.64,0.65,0.58,0.58,0.79,0.85,0.85,0.81,0.87,0.88,0.87,0.78,0.84,0.86,0.79,0.67,0.92,1,0.49]
+    }
+  ]
+}
