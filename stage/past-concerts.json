@@ -1,0 +1,24 @@
+{
+  "title": "Past Concerts · 지난 음악회",
+  "concerts": [
+    {
+      "month": "2027-01",
+      "title": "New Year's Concert 2027",
+      "sub": "여섯 곡의 노래, 여섯 개의 무대",
+      "image": "stage/past/2027-01-newyear.jpg"
+    },
+    {
+      "month": "2026-12",
+      "title": "Christmas Concert 2026",
+      "sub": "우리가 품고 있는 빛",
+      "image": "stage/past/2026-12-christmas.jpg",
+      "link": "https://mjcoffeescience.tistory.com/262"
+    },
+    {
+      "month": "2026-12",
+      "title": "December Concert 2026",
+      "sub": "모든 계절에는 노래가 있다",
+      "image": "stage/past/2026-12-december.jpg"
+    }
+  ]
+}
