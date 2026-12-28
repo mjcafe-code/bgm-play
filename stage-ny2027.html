@@ -1,0 +1,149 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MJ New Year's Concert 2027</title>
+<!-- The Metamorphic Stage v1.0 · MJ New Year's Concert 2027 · (c) 2027 MJ Coffee Science -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Serif KR","Noto Serif CJK KR",Georgia,serif;background:transparent;color:#1b2436;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ms{--gold:#e9b44c;--base:#3a0f14;position:relative;max-width:600px;margin:0 auto;border-radius:10px;overflow:hidden;background:var(--base);transition:background .8s}
+#st{position:relative;width:100%;overflow:hidden;transition:height .9s cubic-bezier(.5,0,.2,1)}
+.ly{position:absolute;left:0;top:0;width:100%;opacity:0;visibility:hidden;transform:scale(1.06);filter:brightness(.25);transition:opacity .8s,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s,visibility 0s .8s}
+.ly.on{opacity:1;visibility:visible;transform:none;filter:brightness(.8);transition:opacity .8s,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s}
+#ms.play .ly.on{filter:none}
+.ly>img{display:block;width:100%;height:auto}
+.h{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.h:hover{box-shadow:0 0 0 3px #fff6}
+.sc{position:absolute;overflow:hidden;background:#000}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
+.sc img.on{opacity:1;z-index:2}.sc img.pv{opacity:1;z-index:1;transition:none}
+.n{position:absolute;border-radius:8px}.n:hover{background:#fff4}
+.n.me{animation:gl 2.4s ease-in-out infinite;animation-play-state:paused}#ms.play .n.me{animation-play-state:running}
+@keyframes gl{0%,100%{box-shadow:0 0 6px 1px #ffd36a88}50%{box-shadow:0 0 20px 6px #ffd36acc}}
+.tm{position:absolute;transform:translate(-50%,-50%);color:#f6e7c6;font-size:clamp(9px,2.35cqw,16px);font-variant-numeric:tabular-nums}
+.pl{background:radial-gradient(circle at 38% 30%,#fff0b8,#f3cc66 45%,#b67a1f);box-shadow:inset 0 0 0 2px #fff1b880,0 2px 6px #0007;display:grid;place-items:center}
+.pl.flat{background:none;box-shadow:none}
+.pl svg,.b svg{width:52%;height:52%;fill:#2a1408}
+input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;transform:translateY(-50%);height:22px;background:none;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#ffffff59 var(--p))}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#ffffff59 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:#fff3cf;box-shadow:0 1px 4px #000a}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff3cf}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.one::after{content:"1";position:absolute;right:-4px;top:-4px;font:700 11px/16px sans-serif;width:16px;height:16px;border-radius:8px;text-align:center;background:var(--gold);color:#2a1408}
+#ent{position:absolute;inset:0;z-index:5;overflow:hidden}
+#ent .cu{position:absolute;top:0;bottom:0;width:50.1%;background:url(ny2027/stage/curtain.jpg) 0 0/200% 100%;transition:transform 2.6s cubic-bezier(.6,0,.25,1)}
+#ent .l{left:0}#ent .r{right:0;background-position:100% 0}
+#ent.op .l{transform:translateX(-101%)}#ent.op .r{transform:translateX(101%)}
+#ent .lo{position:absolute;inset:0;background:url(ny2027/stage/lobby.jpg) center/cover;transition:opacity 1.1s,transform 1.4s ease-in;transform-origin:42% 45%}
+#ent.go .lo{opacity:0;transform:scale(1.35);pointer-events:none}
+#ent button{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);padding:14px 38px;border-radius:30px;background:linear-gradient(#f8d983,#c98f2d);color:#2a1408;font-size:19px;font-weight:700;box-shadow:0 3px 16px #000a,inset 0 0 0 1px #fff3c4}
+#ent button:hover{filter:brightness(1.08)}
+#ms.pre #mb{display:none!important}
+#ls{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);z-index:4;background:#0d1322f2;color:#f8ecd0;border:1px solid var(--gold);border-radius:12px;padding:10px 6px}
+#ls button{display:grid;grid-template-columns:34px 1fr auto;gap:8px;width:100%;text-align:left;padding:12px 14px;font-size:17px;border-radius:8px}
+#ls button:hover,#ls .cur{background:#ffffff1c}#ls small{display:block;font-size:13px;color:#cdbb92}#ls i{font-style:normal;color:var(--gold)}
+#ls .x{display:block;text-align:center;font-size:15px;color:#cdbb92}
+#tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;background:#0d1322ee;color:#fff;padding:8px 16px;border-radius:20px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}#tip.on{opacity:1}
+#mb{display:none;padding:12px 12px 16px;color:#fff}
+#mb .r{display:flex;justify-content:space-between;align-items:center}
+#mb .b{width:50px;height:50px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;position:relative;font-size:21px}
+#mb .b svg{fill:var(--gold)}#mb .pl{width:66px;height:66px;border:0}#mb .pl svg{fill:#2a1408}
+#mb .nn{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+#mb .nn button{height:44px;border-radius:7px;background:#fbf0d6;color:#2a1408;font-weight:700;font-size:17px}
+#mb .nn .cur{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+@media(max-width:560px){#mb{display:block}.ly .h,.ly .n,.vo{pointer-events:none}.vo{display:none}#ms{border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+#ls .br{display:block;height:4px;border-radius:2px;background:var(--gold);margin-top:6px}
+#ls .th{text-align:center;font-size:19px;padding:10px 8px 8px}#ls .th small{margin-top:4px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="ms" class="pre" style="container-type:inline-size"><div id="st"><div id="ent"><div class="cu l"></div><div class="cu r"></div><div class="lo"><button data-a="enter">입장하기</button></div></div></div>
+<div id="ls" hidden></div><div id="tip" role="status"></div>
+<div id="mb"><div class="nn"></div><div class="r">
+<button class="b" data-a="rep" aria-label="반복 방식"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+<button class="b" data-a="prev" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg></button>
+<button class="b pl" data-a="play" aria-label="재생"></button>
+<button class="b" data-a="next" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M6 18l8.500-6L6 6zM16 6v12h2V6z"/></svg></button>
+<button class="b" data-a="clap" aria-label="박수">👏</button>
+<button class="b" data-a="list" aria-label="곡 목록"><svg viewBox="0 0 24 24"><path d="M3 5h3v3H3zm5 0h13v3H8zM3 11h3v3H3zm5 0h13v3H8zM3 17h3v3H3zm5 0h13v3H8z"/></svg></button></div></div>
+
+<audio id="au" preload="metadata"></audio></div>
+<script>window.DATA=[{"title": "A New Beginning", "sub": "새로운 시작", "stage": "The Grand Overture", "base": "#15100f", "gold": "#f0bd4e", "vol": 1, "geo": {"w": 1086, "h": 1621, "scr": [6.446, 25.046, 87.201, 32.881], "bar": [16.39, 67.219, 61.999], "tl": [12.339, 61.999], "tr": [87.845, 61.999], "vol": [14.733, 11.234, 73.658], "spk": [9.669, 73.658, 3.499], "nums": [[10.405, 64.713, 12.431, 3.64], [24.033, 64.713, 12.523, 3.64], [37.753, 64.713, 12.431, 3.64], [51.381, 64.713, 12.523, 3.64], [65.193, 64.713, 12.431, 3.64], [78.913, 64.713, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.658, 3.683], "prev": [42.357, 73.658, 3.591], "play": [53.591, 73.658, 5.801], "next": [65.101, 73.658, 3.591], "clap": [76.888, 73.658, 3.959], "lst": [89.134, 73.658, 3.959]}, "img": "ny2027/stage/stage-1.jpg", "src": "ny2027/audio/ny2027-01-a-new-beginning.mp3", "arts": ["ny2027/art/1/1-01.jpg", "ny2027/art/1/1-02.jpg", "ny2027/art/1/1-03.jpg", "ny2027/art/1/1-04.jpg", "ny2027/art/1/1-05.jpg", "ny2027/art/1/1-06.jpg", "ny2027/art/1/1-07.jpg", "ny2027/art/1/1-08.jpg", "ny2027/art/1/1-09.jpg", "ny2027/art/1/1-10.jpg", "ny2027/art/1/1-11.jpg"]}, {"title": "Room to Rise", "sub": "날아오를 자리", "stage": "The Sky Theatre", "base": "#17100f", "gold": "#f0bd4e", "vol": 0.84, "geo": {"w": 1086, "h": 1622, "scr": [6.446, 25.092, 87.201, 32.861], "bar": [16.39, 67.219, 62.022], "tl": [12.339, 62.022], "tr": [87.845, 62.022], "vol": [14.733, 11.234, 73.681], "spk": [9.669, 73.681, 3.499], "nums": [[10.405, 64.736, 12.431, 3.64], [24.033, 64.736, 12.523, 3.64], [37.753, 64.736, 12.431, 3.64], [51.381, 64.736, 12.523, 3.64], [65.193, 64.736, 12.431, 3.64], [78.913, 64.736, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.681, 3.683], "prev": [42.357, 73.681, 3.591], "play": [53.591, 73.681, 5.801], "next": [65.101, 73.681, 3.591], "clap": [76.888, 73.681, 3.959], "lst": [89.134, 73.681, 3.959]}, "img": "ny2027/stage/stage-2.jpg", "src": "ny2027/audio/ny2027-02-room-to-rise.mp3", "arts": ["ny2027/art/2/2-01.jpg", "ny2027/art/2/2-02.jpg", "ny2027/art/2/2-03.jpg", "ny2027/art/2/2-04.jpg", "ny2027/art/2/2-05.jpg", "ny2027/art/2/2-06.jpg", "ny2027/art/2/2-07.jpg", "ny2027/art/2/2-08.jpg", "ny2027/art/2/2-09.jpg", "ny2027/art/2/2-10.jpg", "ny2027/art/2/2-11.jpg", "ny2027/art/2/2-12.jpg", "ny2027/art/2/2-13.jpg", "ny2027/art/2/2-14.jpg"]}, {"title": "Une fenêtre allumée", "sub": "불 켜진 창", "stage": "Le Château des Chansons", "base": "#17100f", "gold": "#f0bd4e", "vol": 0.955, "geo": {"w": 1086, "h": 1622, "scr": [6.446, 25.092, 87.201, 32.861], "bar": [16.39, 67.219, 62.022], "tl": [12.339, 62.022], "tr": [87.845, 62.022], "vol": [14.733, 11.234, 73.681], "spk": [9.669, 73.681, 3.499], "nums": [[10.405, 64.736, 12.431, 3.64], [24.033, 64.736, 12.523, 3.64], [37.753, 64.736, 12.431, 3.64], [51.381, 64.736, 12.523, 3.64], [65.193, 64.736, 12.431, 3.64], [78.913, 64.736, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.681, 3.683], "prev": [42.357, 73.681, 3.591], "play": [53.591, 73.681, 5.801], "next": [65.101, 73.681, 3.591], "clap": [76.888, 73.681, 3.959], "lst": [89.134, 73.681, 3.959]}, "img": "ny2027/stage/stage-3.jpg", "src": "ny2027/audio/ny2027-03-une-fenetre-allumee.mp3", "arts": ["ny2027/art/3/3-01.jpg", "ny2027/art/3/3-02.jpg", "ny2027/art/3/3-03.jpg", "ny2027/art/3/3-04.jpg", "ny2027/art/3/3-05.jpg", "ny2027/art/3/3-06.jpg", "ny2027/art/3/3-07.jpg", "ny2027/art/3/3-08.jpg", "ny2027/art/3/3-09.jpg", "ny2027/art/3/3-10.jpg", "ny2027/art/3/3-11.jpg", "ny2027/art/3/3-12.jpg", "ny2027/art/3/3-13.jpg"]}, {"title": "Ho visto la tua luce", "sub": "당신의 불빛을 보았어요", "stage": "La Fontana della Musica", "base": "#17100f", "gold": "#f0bd4e", "vol": 0.98, "geo": {"w": 1086, "h": 1622, "scr": [6.446, 25.092, 87.201, 32.861], "bar": [16.39, 67.219, 62.022], "tl": [12.339, 62.022], "tr": [87.845, 62.022], "vol": [14.733, 11.234, 73.681], "spk": [9.669, 73.681, 3.499], "nums": [[10.405, 64.736, 12.431, 3.64], [24.033, 64.736, 12.523, 3.64], [37.753, 64.736, 12.431, 3.64], [51.381, 64.736, 12.523, 3.64], [65.193, 64.736, 12.431, 3.64], [78.913, 64.736, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.681, 3.683], "prev": [42.357, 73.681, 3.591], "play": [53.591, 73.681, 5.801], "next": [65.101, 73.681, 3.591], "clap": [76.888, 73.681, 3.959], "lst": [89.134, 73.681, 3.959]}, "img": "ny2027/stage/stage-4.jpg", "src": "ny2027/audio/ny2027-04-ho-visto-la-tua-luce.mp3", "arts": ["ny2027/art/4/4-01.jpg", "ny2027/art/4/4-02.jpg", "ny2027/art/4/4-03.jpg", "ny2027/art/4/4-04.jpg", "ny2027/art/4/4-05.jpg", "ny2027/art/4/4-06.jpg", "ny2027/art/4/4-07.jpg", "ny2027/art/4/4-08.jpg", "ny2027/art/4/4-09.jpg", "ny2027/art/4/4-10.jpg", "ny2027/art/4/4-11.jpg", "ny2027/art/4/4-12.jpg", "ny2027/art/4/4-13.jpg", "ny2027/art/4/4-14.jpg", "ny2027/art/4/4-15.jpg", "ny2027/art/4/4-16.jpg", "ny2027/art/4/4-17.jpg", "ny2027/art/4/4-18.jpg", "ny2027/art/4/4-19.jpg", "ny2027/art/4/4-20.jpg"]}, {"title": "Con calma y con fuego", "sub": "느긋하게, 뜨겁게", "stage": "El Teatro del Tiempo", "base": "#17100f", "gold": "#f0bd4e", "vol": 0.82, "geo": {"w": 1086, "h": 1622, "scr": [6.446, 25.092, 87.201, 32.861], "bar": [16.39, 67.219, 62.022], "tl": [12.339, 62.022], "tr": [87.845, 62.022], "vol": [14.733, 11.234, 73.681], "spk": [9.669, 73.681, 3.499], "nums": [[10.405, 64.736, 12.431, 3.64], [24.033, 64.736, 12.523, 3.64], [37.753, 64.736, 12.431, 3.64], [51.381, 64.736, 12.523, 3.64], [65.193, 64.736, 12.431, 3.64], [78.913, 64.736, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.681, 3.683], "prev": [42.357, 73.681, 3.591], "play": [53.591, 73.681, 5.801], "next": [65.101, 73.681, 3.591], "clap": [76.888, 73.681, 3.959], "lst": [89.134, 73.681, 3.959]}, "img": "ny2027/stage/stage-5.jpg", "src": "ny2027/audio/ny2027-05-con-calma-y-con-fuego.mp3", "arts": ["ny2027/art/5/5-01.jpg", "ny2027/art/5/5-02.jpg", "ny2027/art/5/5-03.jpg", "ny2027/art/5/5-04.jpg", "ny2027/art/5/5-05.jpg", "ny2027/art/5/5-06.jpg", "ny2027/art/5/5-07.jpg", "ny2027/art/5/5-08.jpg", "ny2027/art/5/5-09.jpg", "ny2027/art/5/5-10.jpg", "ny2027/art/5/5-11.jpg", "ny2027/art/5/5-12.jpg", "ny2027/art/5/5-13.jpg", "ny2027/art/5/5-14.jpg", "ny2027/art/5/5-15.jpg", "ny2027/art/5/5-16.jpg", "ny2027/art/5/5-17.jpg", "ny2027/art/5/5-18.jpg", "ny2027/art/5/5-19.jpg", "ny2027/art/5/5-20.jpg", "ny2027/art/5/5-21.jpg", "ny2027/art/5/5-22.jpg", "ny2027/art/5/5-23.jpg", "ny2027/art/5/5-24.jpg", "ny2027/art/5/5-25.jpg", "ny2027/art/5/5-26.jpg", "ny2027/art/5/5-27.jpg", "ny2027/art/5/5-28.jpg", "ny2027/art/5/5-29.jpg", "ny2027/art/5/5-30.jpg", "ny2027/art/5/5-31.jpg", "ny2027/art/5/5-32.jpg"]}, {"title": "함께하면 축제", "sub": "Festival March", "stage": "The Festival of Joy", "base": "#17100f", "gold": "#f0bd4e", "vol": 1, "geo": {"w": 1086, "h": 1622, "scr": [6.446, 25.092, 87.201, 32.861], "bar": [16.39, 67.219, 62.022], "tl": [12.339, 62.022], "tr": [87.845, 62.022], "vol": [14.733, 11.234, 73.681], "spk": [9.669, 73.681, 3.499], "nums": [[10.405, 64.736, 12.431, 3.64], [24.033, 64.736, 12.523, 3.64], [37.753, 64.736, 12.431, 3.64], [51.381, 64.736, 12.523, 3.64], [65.193, 64.736, 12.431, 3.64], [78.913, 64.736, 12.523, 3.64]], "flat": 1, "rep": [32.505, 73.681, 3.683], "prev": [42.357, 73.681, 3.591], "play": [53.591, 73.681, 5.801], "next": [65.101, 73.681, 3.591], "clap": [76.888, 73.681, 3.959], "lst": [89.134, 73.681, 3.959]}, "img": "ny2027/stage/stage-6.jpg", "src": "ny2027/audio/ny2027-06-hamkke-hamyeon-chukje.mp3", "arts": ["ny2027/art/6/6-01.jpg", "ny2027/art/6/6-02.jpg", "ny2027/art/6/6-03.jpg", "ny2027/art/6/6-04.jpg", "ny2027/art/6/6-05.jpg", "ny2027/art/6/6-06.jpg", "ny2027/art/6/6-07.jpg", "ny2027/art/6/6-08.jpg", "ny2027/art/6/6-09.jpg", "ny2027/art/6/6-10.jpg", "ny2027/art/6/6-11.jpg", "ny2027/art/6/6-12.jpg"]}];</script>
+<script>
+(function(){
+var QS=new URLSearchParams(location.search),T=window.DATA,R=document.getElementById("ms"),S=document.getElementById("st"),au=document.getElementById("au"),cur=0,one=false,art=0,at=null,drag=false,vol=.8,L=[];
+var q=function(s,e){return (e||document).querySelector(s)},all=function(s,e){return [].slice.call((e||document).querySelectorAll(s))};
+var fmt=function(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)};
+var PL='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PA='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>';
+function hot(k,g,lab,cls){return '<button class="h '+(cls||"")+'" data-a="'+k+'" aria-label="'+lab+'" style="left:'+g[0]+'%;top:'+g[1]+'%;width:'+g[2]*2+'%;aspect-ratio:1"></button>'}
+T.forEach(function(t,i){var g=t.geo,d=document.createElement("div");d.className="ly";
+ d.innerHTML='<img data-src="'+t.img+'" style="aspect-ratio:'+g.w+'/'+g.h+'" alt="'+t.stage+' 무대">'
+ +'<div class="sc" style="left:'+g.scr[0]+'%;top:'+g.scr[1]+'%;width:'+g.scr[2]+'%;height:'+g.scr[3]+'%">'+t.arts.map(function(a,k){return '<img alt="" data-src="'+a+'"'+(k?"":' class="on"')+'>'}).join("")+'</div>'
+ +'<span class="tm a" style="left:'+g.tl[0]+'%;top:'+g.tl[1]+'%">0:00</span><span class="tm z" style="left:'+g.tr[0]+'%;top:'+g.tr[1]+'%">0:00</span>'
+ +'<input type="range" class="sk" min="0" max="1000" value="0" aria-label="재생 위치" style="left:'+g.bar[0]+'%;width:'+g.bar[1]+'%;top:'+g.bar[2]+'%">'
+ +'<input type="range" class="vo" min="0" max="100" value="80" aria-label="음량" style="left:'+g.vol[0]+'%;width:'+g.vol[1]+'%;top:'+g.vol[2]+'%;--p:80%">'
+ +hot("mute",g.spk,"음소거")+hot("rep",g.rep,"반복 방식","rp")+hot("prev",g.prev,"이전 곡")+hot("play",g.play,"재생",g.flat?"pl flat":"pl")+hot("next",g.next,"다음 곡")+hot("clap",g.clap,"박수")+hot("list",g.lst,"곡 목록")
+ +g.nums.map(function(n,k){return '<button class="n'+(k===i?" me":"")+'" data-n="'+k+'" aria-label="'+(k+1)+'번 곡 '+T[k].title+'" style="left:'+n[0]+'%;top:'+n[1]+'%;width:'+n[2]+'%;height:'+n[3]+'%"></button>'}).join("");
+ S.appendChild(d);L.push(d)});
+q("#mb .nn").innerHTML=T.map(function(t,k){return '<button data-n="'+k+'" aria-label="'+t.title+'">'+(k+1)+'</button>'}).join("");
+function size(){var g=T[cur].geo;S.style.height=Math.round(R.clientWidth*g.h/g.w)+"px";tell()}
+function tell(){try{if(parent!==window)parent.postMessage({type:"mjstage-height",id:QS.get("id")||QS.get("list")||"ny-2027",h:R.offsetHeight+4},"*")}catch(e){}}
+function go(k,play){cur=(k+T.length)%T.length;var t=T[cur];warm(cur);clearTimeout(go.w);go.w=setTimeout(function(){warm(cur+1)},4000);
+ L.forEach(function(l,i){l.classList.toggle("on",i===cur);l.inert=i!==cur});
+ R.style.setProperty("--gold",t.gold);R.style.setProperty("--base",t.base);
+ all("#mb .nn button").forEach(function(b,i){b.classList.toggle("cur",i===cur)});
+ au.src=t.src;au.volume=vol*t.vol;if(play)au.play().catch(function(){});
+ if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artwork:[{src:new URL(t.arts[0],location.href).href,sizes:"1280x720",type:"image/jpeg"}],artist:"MJ Music Studio",album:"New Year\u2019s Concert 2027"});
+ show(0);size();paint();q("#ls").hidden=true;setTimeout(tell,950)}
+function ld(x){if(x&&x.dataset.src){x.src=x.dataset.src;x.removeAttribute('data-src')}}
+function warm(k){var l=L[(k+T.length)%T.length];ld(q('img',l));ld(q('.sc img',l))}
+function show(k){var a=all(".sc img",L[cur]);var old=art%a.length;art=(k+a.length)%a.length;ld(a[art]);ld(a[(art+1)%a.length]);a.forEach(function(x,i){x.classList.toggle("pv",i===old&&old!==art);x.classList.toggle("on",i===art)})}
+function paint(){all(".pl").forEach(function(b){b.innerHTML=au.paused?PL:PA;b.setAttribute("aria-label",au.paused?"재생":"일시정지")});R.classList.toggle("play",!au.paused);time()}
+function time(){var l=L[cur],d=au.duration||0,p=d?au.currentTime/d:0;q(".a",l).textContent=fmt(au.currentTime);q(".z",l).textContent=fmt(d);if(!drag){var s=q(".sk",l);s.value=p*1000;s.style.setProperty("--p",p*100+"%")}}
+function tip(s){var e=q("#tip");e.textContent=s;e.classList.add("on");clearTimeout(tip.t);tip.t=setTimeout(function(){e.classList.remove("on")},1700)}
+var AP=(function(){
+ var API="https://script.google.com/macros/s/AKfycbx9EaBpzrzABMbmKuRtV-IrL9ZmqtKatjle7npWtwTcWRHnug5_a6RNv-ZD9LPbbV-I/exec",LIST="ny-2027",PRE="mj-stage-applause:";
+ var P={mine:[],sent:[],rel:null,ready:false},busy=false,tm=null,mem={};
+ var live=/^https?:$/.test(location.protocol)&&QS.get("applause")!=="0";
+ function st(k,v){if(!live)return v===undefined?mem[k]:(mem[k]=v);try{if(v===undefined)return localStorage.getItem(PRE+k);localStorage.setItem(PRE+k,v)}catch(e){return v===undefined?mem[k]:(mem[k]=v)}}
+ function voter(){var i=st("voter");if(!i){i=Date.now().toString(36)+Math.random().toString(36).slice(2,10);st("voter",i)}return i}
+ var key=T.map(function(t){return [t.title,t.sub,t.src.split("/").pop()].join(" | ")});
+ key.forEach(function(k,i){P.mine[i]=Math.min(5,+(st(LIST+":"+k)||0));P.sent[i]=Math.min(P.mine[i],+(st(LIST+":"+k+":ok")||0))});
+ function api(p){p.list=LIST;p.voter=voter();return fetch(API+"?"+Object.keys(p).map(function(k){return k+"="+encodeURIComponent(p[k])}).join("&"),{redirect:"follow"}).then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)throw 0;return d})}
+ function take(d){key.forEach(function(k,i){var m=Math.min(5,+((d.mine||{})[k]||0));if(m>P.mine[i]){P.mine[i]=m;st(LIST+":"+k,""+m)}if(m>P.sent[i]){P.sent[i]=m;st(LIST+":"+k+":ok",""+m)}});P.ready=!!d.ready;P.rel=d.rel||null;if(pending())later(400)}
+ function pending(){return P.mine.some(function(c,i){return c>P.sent[i]})}
+ function later(ms){if(!live)return;clearTimeout(tm);tm=setTimeout(flush,ms)}
+ function flush(){if(busy){later(500);return}var i=P.mine.findIndex(function(c,k){return c>P.sent[k]});if(i<0)return;busy=true;var c=P.mine[i],w=0;
+  api({action:"clap",track:key[i],claps:c}).then(function(d){if(+((d.mine||{})[key[i]]||0)<c)throw 0;busy=false;take(d)}).catch(function(){busy=false;later(5000)})}
+ P.add=function(i){if(P.mine[i]>=5)return false;P.mine[i]++;st(LIST+":"+key[i],""+P.mine[i]);later(900);return true};
+ P.refresh=function(cb){if(live)api({action:"results"}).then(function(d){take(d);cb&&cb()}).catch(function(){})};
+ P.bar=function(i){return P.ready&&P.rel&&P.mine.some(function(c){return c>0})?(P.rel[key[i]]||0):0};
+ setTimeout(P.refresh,1500);return P})();
+var ax;function clapSound(){try{ax=ax||new (window.AudioContext||webkitAudioContext)();ax.resume();[0,.035].forEach(function(o){var n=ax.sampleRate*.12,b=ax.createBuffer(1,n,ax.sampleRate),c=b.getChannelData(0);for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,7);var s=ax.createBufferSource(),f=ax.createBiquadFilter();f.type="bandpass";f.frequency.value=1500;f.Q.value=.8;s.buffer=b;s.connect(f);f.connect(ax.destination);s.start(ax.currentTime+o)})}catch(e){}}
+function list(end){var e=q("#ls");if(!e.hidden&&!end){e.hidden=true;return}
+ function draw(){e.innerHTML=(end===true?'<p class="th">함께해 주셔서 고맙습니다<small>다시 듣고 싶은 곡을 골라 주세요</small></p>':"")+T.map(function(t,k){var w=AP.bar(k);return '<button data-n="'+k+'"'+(k===cur?' class="cur"':"")+'><i>'+(k+1)+'</i><span>'+t.title+'<small>'+t.sub+'</small>'+(w?'<b class="br" style="width:'+w+'%"></b>':"")+'</span></button>'}).join("")+'<button class="x" data-a="list">닫기</button>'}
+ draw();e.hidden=false;AP.refresh(draw)}
+R.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.a;
+ if(b.dataset.n!==undefined){go(+b.dataset.n,true);return}
+ if(a==="enter"){var en=q("#ent");if(en.classList.contains("go"))return;en.classList.add("go");go(0,true);setTimeout(function(){en.classList.add("op")},2300);setTimeout(function(){en.hidden=true;R.classList.remove("pre");tell()},4900)}
+ if(a==="play"){au.paused?au.play():au.pause()}
+ if(a==="prev"){if(au.currentTime>3)au.currentTime=0;else go(cur-1,!au.paused)}
+ if(a==="next")go(cur+1,!au.paused);
+ if(a==="rep"){one=!one;all('[data-a="rep"]').forEach(function(x){x.classList.toggle("one",one)});tip(one?"한 곡 반복":"전체 이어 듣기")}
+ if(a==="mute"){au.muted=!au.muted;tip(au.muted?"소리 끔":"소리 켬")}
+ if(a==="clap"){if(AP.add(cur)){clapSound();tip("박수 "+AP.mine[cur]+"번, 고맙습니다")}else tip("박수 다섯 번을 모두 보내셨어요")}
+ if(a==="list")list()});
+R.addEventListener("input",function(e){var v=e.target;v.style.setProperty("--p",v.value/v.max*100+"%");
+ if(v.classList.contains("sk")){drag=true;if(au.duration)au.currentTime=v.value/1000*au.duration}
+ if(v.classList.contains("vo")){vol=v.value/100;au.volume=vol*T[cur].vol;au.muted=false;all(".vo").forEach(function(x){x.value=v.value;x.style.setProperty("--p",v.value+"%")})}});
+R.addEventListener("change",function(){drag=false});
+au.addEventListener("play",paint);au.addEventListener("pause",paint);au.addEventListener("timeupdate",time);au.addEventListener("loadedmetadata",time);
+au.addEventListener("ended",function(){if(one){au.currentTime=0;au.play()}else if(cur===T.length-1){list(true)}else go(cur+1,true)});
+au.addEventListener("error",function(){if(au.getAttribute("src"))tip("음원을 불러오지 못했습니다")});
+setInterval(function(){if(!au.duration||document.hidden)return;var n=T[cur].arts.length,k=Math.min(n-1,Math.floor(au.currentTime/au.duration*n));if(k!==art)show(k)},400);
+if(navigator.mediaSession)[["play",function(){au.play()}],["pause",function(){au.pause()}],["previoustrack",function(){go(cur-1,true)}],["nexttrack",function(){go(cur+1,true)}]].forEach(function(x){try{navigator.mediaSession.setActionHandler(x[0],x[1])}catch(e){}});
+var ME="ny-"+Math.random().toString(36).slice(2,8),bus=null;function other(d){if(!d||au.paused)return;if(d.type==="mj-play"&&d.from!==ME||d.type==="mj-pause-all")au.pause()}
+try{bus=new BroadcastChannel("mj-audio-bus");bus.onmessage=function(e){other(e.data)}}catch(e){}
+addEventListener("message",function(e){other(e.data)});
+au.addEventListener("play",function(){var m={type:"mj-play",from:ME};try{bus&&bus.postMessage(m)}catch(e){}if(parent!==window){try{parent.postMessage(m,"*");parent.postMessage({type:"cafe-bgm-play"},"*")}catch(e){}}});
+addEventListener("resize",size);go(0,false);})();
+</script></body></html>
