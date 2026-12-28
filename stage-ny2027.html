@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MJ New Year's Concert 2027</title>
-<!-- The Metamorphic Stage v1.0 · MJ New Year's Concert 2027 · (c) 2027 MJ Coffee Science -->
+<!-- The Metamorphic Stage v1.1 · MJ New Year's Concert 2027 · (c) 2027 MJ Coffee Science -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Noto Serif KR","Noto Serif CJK KR",Georgia,serif;background:transparent;color:#1b2436;word-break:keep-all}
@@ -52,6 +52,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 #mb .nn .cur{background:var(--gold);box-shadow:0 0 12px var(--gold)}
 @media(max-width:560px){#mb{display:block}.ly .h,.ly .n,.vo{pointer-events:none}.vo{display:none}#ms{border-radius:0}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+#ms.bye .ly.on{filter:none}
+@media(max-width:560px){#tip{bottom:auto;top:58%}}
+#ms .sc img.en{z-index:3;transition:opacity 2s}
 #ls .br{display:block;height:4px;border-radius:2px;background:var(--gold);margin-top:6px}
 #ls .th{text-align:center;font-size:19px;padding:10px 8px 8px}#ls .th small{margin-top:4px}
 [hidden]{display:none!important}
@@ -99,7 +102,7 @@ function warm(k){var l=L[(k+T.length)%T.length];ld(q('img',l));ld(q('.sc img',l)
 function show(k){var a=all(".sc img",L[cur]);var old=art%a.length;art=(k+a.length)%a.length;ld(a[art]);ld(a[(art+1)%a.length]);a.forEach(function(x,i){x.classList.toggle("pv",i===old&&old!==art);x.classList.toggle("on",i===art)})}
 function paint(){all(".pl").forEach(function(b){b.innerHTML=au.paused?PL:PA;b.setAttribute("aria-label",au.paused?"재생":"일시정지")});R.classList.toggle("play",!au.paused);time()}
 function time(){var l=L[cur],d=au.duration||0,p=d?au.currentTime/d:0;q(".a",l).textContent=fmt(au.currentTime);q(".z",l).textContent=fmt(d);if(!drag){var s=q(".sk",l);s.value=p*1000;s.style.setProperty("--p",p*100+"%")}}
-function tip(s){var e=q("#tip");e.textContent=s;e.classList.add("on");clearTimeout(tip.t);tip.t=setTimeout(function(){e.classList.remove("on")},1700)}
+function tip(s,ms){var e=q("#tip");e.textContent=s;e.classList.add("on");clearTimeout(tip.t);tip.t=setTimeout(function(){e.classList.remove("on")},ms||1700)}
 var AP=(function(){
  var API="https://script.google.com/macros/s/AKfycbx9EaBpzrzABMbmKuRtV-IrL9ZmqtKatjle7npWtwTcWRHnug5_a6RNv-ZD9LPbbV-I/exec",LIST="ny-2027",PRE="mj-stage-applause:";
  var P={mine:[],sent:[],rel:null,ready:false},busy=false,tm=null,mem={};
@@ -119,6 +122,9 @@ var AP=(function(){
  P.bar=function(i){return P.ready&&P.rel&&P.mine.some(function(c){return c>0})?(P.rel[key[i]]||0):0};
  setTimeout(P.refresh,1500);return P})();
 var ax;function clapSound(){try{ax=ax||new (window.AudioContext||webkitAudioContext)();ax.resume();[0,.035].forEach(function(o){var n=ax.sampleRate*.12,b=ax.createBuffer(1,n,ax.sampleRate),c=b.getChannelData(0);for(var i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,7);var s=ax.createBufferSource(),f=ax.createBiquadFilter();f.type="bandpass";f.frequency.value=1500;f.Q.value=.8;s.buffer=b;s.connect(f);f.connect(ax.destination);s.start(ax.currentTime+o)})}catch(e){}}
+function bye(){var s=q(".sc",L[cur]),i=q(".en",s);if(!i){i=document.createElement("img");i.className="en";i.alt="함께해 주셔서 고맙습니다. Thank you, Happy New Year!";i.src="ny2027/stage/ending.jpg";s.appendChild(i)}
+ R.classList.add("bye");setTimeout(function(){i.classList.add("on")},60);tip("다시 듣고 싶은 곡의 번호를 눌러 주세요",6000)}
+function unbye(){R.classList.remove("bye");all(".en").forEach(function(i){i.remove()})}
 function list(end){var e=q("#ls");if(!e.hidden&&!end){e.hidden=true;return}
  function draw(){e.innerHTML=(end===true?'<p class="th">함께해 주셔서 고맙습니다<small>다시 듣고 싶은 곡을 골라 주세요</small></p>':"")+T.map(function(t,k){var w=AP.bar(k);return '<button data-n="'+k+'"'+(k===cur?' class="cur"':"")+'><i>'+(k+1)+'</i><span>'+t.title+'<small>'+t.sub+'</small>'+(w?'<b class="br" style="width:'+w+'%"></b>':"")+'</span></button>'}).join("")+'<button class="x" data-a="list">닫기</button>'}
  draw();e.hidden=false;AP.refresh(draw)}
@@ -136,8 +142,8 @@ R.addEventListener("input",function(e){var v=e.target;v.style.setProperty("--p",
  if(v.classList.contains("sk")){drag=true;if(au.duration)au.currentTime=v.value/1000*au.duration}
  if(v.classList.contains("vo")){vol=v.value/100;au.volume=vol*T[cur].vol;au.muted=false;all(".vo").forEach(function(x){x.value=v.value;x.style.setProperty("--p",v.value+"%")})}});
 R.addEventListener("change",function(){drag=false});
-au.addEventListener("play",paint);au.addEventListener("pause",paint);au.addEventListener("timeupdate",time);au.addEventListener("loadedmetadata",time);
-au.addEventListener("ended",function(){if(one){au.currentTime=0;au.play()}else if(cur===T.length-1){list(true)}else go(cur+1,true)});
+au.addEventListener("play",paint);au.addEventListener("play",unbye);au.addEventListener("pause",paint);au.addEventListener("timeupdate",time);au.addEventListener("loadedmetadata",time);
+au.addEventListener("ended",function(){if(one){au.currentTime=0;au.play()}else if(cur===T.length-1){bye()}else go(cur+1,true)});
 au.addEventListener("error",function(){if(au.getAttribute("src"))tip("음원을 불러오지 못했습니다")});
 setInterval(function(){if(!au.duration||document.hidden)return;var n=T[cur].arts.length,k=Math.min(n-1,Math.floor(au.currentTime/au.duration*n));if(k!==art)show(k)},400);
 if(navigator.mediaSession)[["play",function(){au.play()}],["pause",function(){au.pause()}],["previoustrack",function(){go(cur-1,true)}],["nexttrack",function(){go(cur+1,true)}]].forEach(function(x){try{navigator.mediaSession.setActionHandler(x[0],x[1])}catch(e){}});
