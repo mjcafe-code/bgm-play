@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Ginkgo Cinema — The First Animated Film by Hanrim</title>
+<meta property="og:title" content="The Ginkgo Cinema"><meta property="og:description" content="The First Animated Film by Hanrim"><meta property="og:image" content="https://mjcafe-code.github.io/bgm-play/ginkgo/cover.jpg">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1c0c07;overflow:hidden}
+body{font-family:Georgia,"Gelasio","Noto Serif KR","Apple SD Gothic Neo",serif;color:#f6e3b4}
+.stage{position:absolute;top:50%;transform:translate(-50%,-50%);width:min(150vw,177.78vh);aspect-ratio:16/9;left:50%;container-type:inline-size;background:url(stage.jpg) center/100% 100%}
+.dark{position:absolute;inset:0;background:radial-gradient(ellipse 58% 62% at 50% 42%,rgba(12,6,10,.25),rgba(12,6,10,.72));opacity:0;transition:opacity 1.6s;pointer-events:none}
+.on .dark{opacity:1}
+.screen{position:absolute;left:20.25%;top:12.74%;width:59%;height:58.67%;overflow:hidden;background:#120d0a}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0907;opacity:0;transition:opacity .8s}
+.on video{opacity:1}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#3a2015,#170e0b 78%);transition:opacity .7s,visibility .7s}
+.card:before{content:"";position:absolute;inset:4% 4%;border:1px solid rgba(214,170,95,.35);pointer-events:none}
+.on .card{opacity:0;visibility:hidden}
+.d{font-size:1.1cqw;letter-spacing:.24em;color:#d9ae66}
+h1{margin:1cqw 0 .7cqw;font-weight:400;font-size:5cqw;line-height:1.15;letter-spacing:-.01em;color:#fdeab8}
+.s{font-style:italic;font-size:1.75cqw;color:#f0d49a}
+.play{margin-top:1.8cqw;width:5.2cqw;height:5.2cqw;min-width:48px;min-height:48px;border:0;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#f8df9f,#cfa055);box-shadow:0 0 2.4cqw rgba(240,196,110,.4);transition:transform .2s;-webkit-tap-highlight-color:transparent}
+.play:hover{transform:scale(1.08)}.play:focus-visible{outline:3px solid #fff3cf;outline-offset:4px}
+.play svg{display:block;width:44%;margin:0 auto;fill:#2a160d}
+.m{min-height:1.5em;margin-top:.9cqw;font-size:max(1.2cqw,12px);color:#e6c98f}
+@media (max-aspect-ratio:14/10){.d{font-size:1.5cqw}h1{font-size:5.6cqw}.s{font-size:2.2cqw}}
+.leaf{position:absolute;top:-6%;width:2.2cqw;opacity:0;pointer-events:none;animation:fall var(--t) linear var(--w) infinite}
+.leaf svg{display:block;fill:#f3b92c;filter:drop-shadow(0 2px 2px rgba(60,25,0,.35))}
+.on .leaf{display:none}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.95}50%{transform:translate(4cqw,30cqw) rotate(200deg)}92%{opacity:.95}100%{opacity:0;transform:translate(-1cqw,58cqw) rotate(390deg)}}
+@media (prefers-reduced-motion:reduce){.leaf{display:none}*{transition:none!important}}
+</style></head><body>
+<main class="stage" id="st">
+<div class="dark"></div>
+<div class="screen">
+<video id="v" src="film.mp4" preload="metadata" playsinline controls tabindex="-1" aria-label="한림 님의 첫 애니메이션, 2분 16초"></video>
+<div class="card"><div class="d">DECEMBER 31 · 2026</div><h1>The Ginkgo Cinema</h1><div class="s">The First Animated Film by Hanrim</div>
+<button class="play" id="p" type="button" aria-label="상영 시작"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z"/></svg></button><div class="m" id="m" role="status"></div></div>
+</div>
+</main>
+<script>
+(function(){var st=document.getElementById("st"),v=document.getElementById("v"),p=document.getElementById("p"),m=document.getElementById("m");
+p.onclick=function(){m.textContent="";v.currentTime=0;st.classList.add("on");v.tabIndex=0;var r=v.play();if(r&&r.catch)r.catch(function(e){if(e.name!=="AbortError")back("다시 한번 눌러 주세요")})};
+function back(t){st.classList.remove("on");v.tabIndex=-1;m.textContent=t}
+v.addEventListener("ended",function(){try{if(document.fullscreenElement)document.exitFullscreen();if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(e){}
+p.setAttribute("aria-label","다시 보기");back("다시 보기")});
+v.addEventListener("error",function(){back("영상을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요")});
+[[8,13,0],[22,17,5],[84,15,2],[92,12,8],[70,19,11],[14,16,9]].forEach(function(a){var d=document.createElement("div");d.className="leaf";d.style.cssText="left:"+a[0]+"%;--t:"+a[1]+"s;--w:"+a[2]+"s";d.innerHTML='<svg viewBox="0 0 40 40"><path d="M20 39c-.7-7-1-11-2-14C12 25 4 21 1 14 4 6 12 2 18 3l2 7 2-7c6-1 14 3 17 11-3 7-11 11-17 11-1 3-1 7-.8 14z"/></svg>';st.appendChild(d)})})();
+</script></body></html>
