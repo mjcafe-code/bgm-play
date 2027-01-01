@@ -35,6 +35,7 @@ var css=`#sh27{--ink:#2b2a3a;position:relative;container-type:inline-size;color:
 #sh27 .bar.v{top:0;bottom:0;left:50%;width:max(7px,1.5cqw);transform:translateX(-50%)}#sh27 .bar.h{left:0;right:0;top:50%;height:max(7px,1.5cqw);transform:translateY(-50%)}
 #sh27 .sill{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding-top:clamp(10px,2cqw,20px);color:#f7e8cf;font-size:16px;line-height:1.5}
 #sh27 button{font:inherit;font-size:15px;color:#3b2717;background:#f3dfbd;border:0;border-radius:99px;padding:8px 18px;min-height:40px;cursor:pointer;white-space:nowrap}
+#sh27 .bs{display:flex;flex-wrap:wrap;gap:8px 10px}#sh27 .bg{background:#ffc85c;color:#2e1a0c;font-weight:700;box-shadow:0 0 0 3px rgba(255,200,92,.28)}#sh27 .bg[hidden]{display:none}
 #sh27 button:focus-visible,#sh27-bgm:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
 #sh27 .ti{padding:clamp(44px,9cqw,100px) 7% clamp(20px,4cqw,50px);text-align:center}
 #sh27 .ti h2{font:400 clamp(40px,10cqw,92px)/1.15 "Yuji Boku","Noto Serif KR",serif!important;letter-spacing:.02em}
@@ -85,7 +86,7 @@ if(s.k=="s9")g=G("left:74%;top:-12%;width:38%;height:50%","255,220,130,.9","255,
 if(s.k=="s10")g=G("left:26%;top:34%;width:60%;height:70%","255,215,120,.9","255,190,80,0");
 return '<section class="sc '+s.d+" "+s.k+'" style="--o:'+s.o+';background:linear-gradient(to bottom,'+mid(p,s.c)+','+s.c+' 22%,'+s.c+' 78%,'+mid(s.c,n)+')">'+(/^(s[1358]|magpie)$/.test(s.k)?'<div class="snow"></div>':"")+'<div class="in"><div class="tx"><small>'+s.n+(s.h?" · "+s.h:"")+'</small><h3>'+s.t+'</h3>'+(s.e?'<small class="e">'+s.e+'</small>':"")+'<p>'+lines(s.v)+'</p></div><figure><img src="'+I(s.k)+'" width="'+(s.w||1448)+'" height="'+(s.g||1086)+'" alt="'+s.a+'" loading="lazy">'+g+'</figure></div>'+(s.k=="s10"?'<div class="off"></div>':"")+'</section>'}
 function row(A,p,n){return A.map(function(s,i){return sec(s,i,i?A[i-1].c:p,A[i+1]?A[i+1].c:n)}).join("")}
-var html='<div class="door"><div class="glass"><canvas aria-hidden="true"></canvas><div class="bar v"></div><div class="bar h"></div></div><div class="sill"><span class="say" role="status">성에 낀 창을 손으로 닦아 보세요.</span><button type="button" class="melt">한 번에 녹이기</button></div></div>'
+var html='<div class="door"><div class="glass"><canvas aria-hidden="true"></canvas><div class="bar v"></div><div class="bar h"></div></div><div class="sill"><span class="say" role="status">성에 낀 창을 손으로 닦아 보세요.</span><span class="bs"><button type="button" class="bg">♪ 음악 켜기</button><button type="button" class="melt">한 번에 녹이기</button></span></div></div>'
 +'<div class="ti in"><h2>小寒<span>풍속도</span></h2><p>그 시절, 겨울은 왜 그리 따뜻했을까</p></div>'
 +'<div class="pr"><div class="snow"></div><div class="bk"><h3>추위가 놀이터를 만들어주던 시절</h3><p>'+lines(PRO)+'</p></div><p class="call ln">“얘들아아~ 밥 먹어라아~~!”</p></div>'
 +row(S,S[0].c,S[10].c)
@@ -138,11 +139,11 @@ var w0=G.clientWidth;addEventListener("resize",function(){if(G.clientWidth!==w0)
 function music(R){var b=document.createElement("button");b.id="sh27-bgm";b.type="button";document.body.appendChild(b);
 var A=["day","night"].map(function(k){var a=new Audio();a.preload="metadata";a.loop=true;a.src=B+k+".mp3?"+V;return a}),ok=0,on=false,cur=0,tm=0,vol=.8;
 A.forEach(function(a){a.addEventListener("loadedmetadata",function(){if(++ok==2){lab();vis()}},{once:true})});
-function lab(){b.textContent=on?"♪ 음악 끄기":"♪ 음악 켜기";b.setAttribute("aria-pressed",on)}
+var w=R.querySelector(".bg");function lab(){[b,w].forEach(function(e){e.textContent=on?"♪ 음악 끄기":"♪ 음악 켜기";e.setAttribute("aria-pressed",on)});w.hidden=false}
 function fade(){clearInterval(tm);tm=setInterval(function(){var fin=true;A.forEach(function(a,i){var t=on&&i==cur?vol:0,d=t-a.volume;if(Math.abs(d)>.03){var o=a.volume;a.volume=Math.max(0,Math.min(1,o+Math.sign(d)*.02));if(a.volume!==o){fin=false;return}}if(!t&&!a.paused)a.pause()});if(fin)clearInterval(tm)},60)}
 function sw(){if(!on)return;A[cur].play().catch(function(){});fade()}
-b.onclick=function(){on=!on;if(on){A.forEach(function(a,i){a.volume=0;var p=a.play();if(i!=cur&&p)p.then(function(){if(i!=cur)a.pause()}).catch(function(){})})}lab();fade()};
-var s8=R.querySelector(".s8"),q=0;function vis(){q=0;var r=R.getBoundingClientRect(),h=innerHeight;b.classList.toggle("show",ok==2&&((r.top<h*.8&&r.bottom>0)||on));var n=s8.getBoundingClientRect().top<h*.55?1:0;if(n!=cur){cur=n;sw()}}
-addEventListener("scroll",function(){if(!q)q=requestAnimationFrame(vis)},{passive:true});
+b.onclick=w.onclick=function(){on=!on;if(on){A.forEach(function(a,i){a.volume=0;var p=a.play();if(i!=cur&&p)p.then(function(){if(i!=cur)a.pause()}).catch(function(){})})}lab();fade()};
+var s8=R.querySelector(".s8"),q=0;function vis(){q=0;var r=R.getBoundingClientRect(),h=innerHeight;var t=w.getBoundingClientRect(),see=t.bottom>0&&t.top<h;b.classList.toggle("show",ok==2&&!see&&((t.bottom<=0&&r.bottom>0)||on));b.style.left=Math.max(14,r.left-b.offsetWidth-18)+"px";var n=s8.getBoundingClientRect().top<h*.55?1:0;if(n!=cur){cur=n;sw()}}
+["scroll","resize"].forEach(function(t){addEventListener(t,function(){if(!q)q=requestAnimationFrame(vis)},{passive:true})});
 A.forEach(function(a){["play"].forEach(function(t){a.addEventListener(t,function(){if("mediaSession" in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:"입장료 없는 놀이터 · "+(cur?"밤":"낮"),artist:"MC 음악팀",album:"小寒 풍속도 — MJ Coffee Science"})})})})}
 start()})();
