@@ -57,7 +57,9 @@ var css=`#sh27{--ink:#2b2a3a;position:relative;container-type:inline-size;color:
 #sh27 .bk{width:fit-content;max-width:88%;margin:0 auto;position:relative}
 #sh27 .bk h3{font:400 clamp(30px,5.6cqw,52px)/1.2 "Nanum Pen Script","Gowun Batang",cursive!important;margin-bottom:.7em!important;letter-spacing:-.01em!important}
 #sh27 .pr{position:relative;background:linear-gradient(to bottom,#e6ecfa,#dfe7f8 50%,#e6ecfa);padding:clamp(20px,4cqw,50px) 0 clamp(50px,9cqw,110px)}
-#sh27 .call{font:400 clamp(33px,7.4cqw,70px)/1.25 "Nanum Pen Script",cursive!important;text-align:center!important;color:#a8442c!important;padding:.9em 4% 0!important}
+#sh27 p{text-align:left!important}#sh27 .ti p,#sh27 .ti h2,#sh27 .nt p,#sh27 .qu p{text-align:center!important}
+#sh27 figure{overflow:hidden}
+#sh27 .pr .call{font:400 clamp(33px,7.4cqw,70px)/1.25 "Nanum Pen Script",cursive!important;text-align:center!important;color:#a8442c!important;padding:.9em 4% 0!important}
 #sh27 .nt{padding:clamp(70px,16cqw,170px) 7% clamp(80px,20cqw,210px);background:linear-gradient(to bottom,#0d112d,#1b2250 48%,#48508a 74%,#b5a9cf 91%,#f7e3e6);color:#eef0ff;text-align:center}
 #sh27 .nt .sm{font-size:clamp(16px,2.3cqw,20px)!important;line-height:1.75!important;margin-top:2em!important;color:#d5d9f5!important}
 #sh27 .ep{background:linear-gradient(to bottom,#f9eee4,#fbf1e6 20%,#f7f0ee 62%,#f3eef6);padding:clamp(56px,11cqw,130px) 0 clamp(50px,9cqw,100px);isolation:isolate}
