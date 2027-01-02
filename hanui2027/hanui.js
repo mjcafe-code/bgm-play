@@ -35,6 +35,7 @@ var css=`#hn27{position:relative;container-type:inline-size;color:#2c2b38;backgr
 #hn27 .nt .ln{font-size:clamp(16.5px,2.3cqw,19px)!important;line-height:1.85!important}
 #hn27 .t1 .nt{color:#454b70;padding-bottom:clamp(44px,8.6cqw,84px)}#hn27 .t2 .nt{color:#7d4526;padding-bottom:clamp(44px,8.6cqw,84px)}
 #hn27 .t1{padding-top:clamp(28px,5cqw,48px)}
+#hn27 .sn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* 찰칵 */
 #hn27 .vf{position:absolute;inset:7% 6%;pointer-events:none;opacity:0;transform:scale(1.1);--c:rgba(255,255,255,.95);background:linear-gradient(var(--c),var(--c)) 0 0/34px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 34px,linear-gradient(var(--c),var(--c)) 100% 0/34px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 34px,linear-gradient(var(--c),var(--c)) 0 100%/34px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 34px,linear-gradient(var(--c),var(--c)) 100% 100%/34px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 34px;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(20,20,60,.6))}
 #hn27 .sh{position:absolute;inset:0;pointer-events:none;background:#0b0c14;clip-path:inset(0 0 100% 0)}
@@ -63,7 +64,7 @@ var css=`#hn27{position:relative;container-type:inline-size;color:#2c2b38;backgr
 @container (max-width:520px){#hn27 .vf{background-size:22px 2px,2px 22px,22px 2px,2px 22px,22px 2px,2px 22px,22px 2px,2px 22px}}
 @media (prefers-reduced-motion:reduce){#hn27 *{animation:none!important;transition:none!important}}`;
 function L(v){return v.split("\n").map(function(s){return s?'<span class="ln">'+s+'</span>':'<span class="gp"></span>'}).join("")}
-function pic(k,w,h,a,c,sh){return '<figure><span class="pr'+(sh?" ck":"")+'"><span class="w"><img src="'+I(k)+'" width="'+w+'" height="'+h+'" alt="'+a+'"'+(k=="tea1"?"":' loading="lazy"')+'>'+(sh?'<span class="vf"></span><span class="sh"></span>':"")+'</span></span>'+(c?'<span class="cap">'+c+'</span>':"")+'</figure>'}
+function pic(k,w,h,a,c,sh){return '<figure><span class="pr'+(sh?" ck":"")+'"><span class="w"><img src="'+I(k)+'" width="'+w+'" height="'+h+'" alt="'+a+'"'+(k=="tea1"?"":' loading="lazy"')+'><canvas class="sn" aria-hidden="true"></canvas>'+(sh?'<span class="vf"></span><span class="sh"></span>':"")+'</span></span>'+(c?'<span class="cap">'+c+'</span>':"")+'</figure>'}
 var ext=' target="_blank" rel="noopener"';
 var html='<div class="mb"><button type="button" class="mu">♪ 음악 켜기</button></div>'
 +'<section class="s t1"><div class="nt"><p>'+L(PRO)+'</p></div><div class="hd"><small>겨울 이야기 하나</small><h3 class="cj">雪中茶園</h3><p>눈 내리는 차밭에서</p></div>'
@@ -82,6 +83,13 @@ var s=document.createElement("style");s.textContent=css;document.head.appendChil
 if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
 var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.remove("w0");io.unobserve(x.target)}})},{rootMargin:"0px 0px -12% 0px"});R.querySelectorAll(".ln").forEach(function(e){e.classList.add("w0");io.observe(e)});
 var i2=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var m=x.target.querySelector("img"),g=function(){x.target.classList.add("go")};m.complete?g():m.addEventListener("load",g,{once:true});i2.unobserve(x.target)}})},{threshold:.55});R.querySelectorAll(".ck").forEach(function(e){i2.observe(e)})}
+/* 눈 — 설경 그림 네 장 안에서만, 화면에 보일 때만 내린다 */
+if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+var fk=document.createElement("canvas");fk.width=fk.height=32;(function(){var c=fk.getContext("2d"),g=c.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.45,"rgba(255,255,255,.85)");g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(0,0,32,32)})();
+var SN=[].map.call(R.querySelectorAll(".sn"),function(c){return{c:c,x:c.getContext("2d"),on:false,w:0,h:0,f:[]}}),run=0,last=0;
+var fit=function(o){var w=o.c.clientWidth,h=o.c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h||(w==o.w&&h==o.h))return;o.w=w;o.h=h;o.c.width=w*d;o.c.height=h*d;o.x.setTransform(d,0,0,d,0,0);var n=Math.round(Math.max(26,Math.min(64,w*h/6200)));o.f=[];for(var i=0;i<n;i++){var z=Math.random();z=z*z;o.f.push({x:Math.random()*w,y:Math.random()*h,r:(1.5+z*3.6)*(w<480?.8:1),v:13+z*25,a:.55+z*.4,p:Math.random()*6.3,q:.35+Math.random()*.5,k:5+z*9})}};
+var step=function(t){run=0;var dt=Math.min(.05,(t-last)/1000||0),any=false;last=t;SN.forEach(function(o){if(!o.on)return;any=true;fit(o);var x=o.x;x.clearRect(0,0,o.w,o.h);o.f.forEach(function(e){e.y+=e.v*dt;e.x+=(3.5+Math.cos(t/1000*e.q+e.p)*e.k)*dt;if(e.y>o.h+8){e.y=-8;e.x=Math.random()*o.w}if(e.x>o.w+8)e.x=-8;if(e.x<-8)e.x=o.w+8;x.globalAlpha=e.a;x.drawImage(fk,e.x-e.r,e.y-e.r,e.r*2,e.r*2)})});if(any)run=requestAnimationFrame(step)};
+var i3=new IntersectionObserver(function(e){e.forEach(function(x){SN.forEach(function(o){if(o.c===x.target)o.on=x.isIntersecting})});if(!run)run=requestAnimationFrame(step)});SN.forEach(function(o){i3.observe(o.c)})}
 /* 음악 */
 var w=R.querySelector(".mu"),b=document.createElement("button"),a=new Audio(),on=false,tm=0;b.id="hn27-bgm";b.type="button";document.body.appendChild(b);a.preload="metadata";a.loop=true;a.src=B+"bgm.mp3?"+V;
 function lab(){[w,b].forEach(function(e){e.textContent=on?"♪ 음악 끄기":"♪ 음악 켜기";e.setAttribute("aria-pressed",on)})}
