@@ -39,6 +39,8 @@ var css=`#hn27{position:relative;container-type:inline-size;color:#2c2b38;backgr
 /* 찰칵 */
 #hn27 .vf{position:absolute;inset:7% 6%;pointer-events:none;opacity:0;transform:scale(1.1);--c:rgba(255,255,255,.95);background:linear-gradient(var(--c),var(--c)) 0 0/34px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 34px,linear-gradient(var(--c),var(--c)) 100% 0/34px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 34px,linear-gradient(var(--c),var(--c)) 0 100%/34px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 34px,linear-gradient(var(--c),var(--c)) 100% 100%/34px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 34px;background-repeat:no-repeat;filter:drop-shadow(0 0 3px rgba(20,20,60,.6))}
 #hn27 .sh{position:absolute;inset:0;pointer-events:none;background:#0b0c14;clip-path:inset(0 0 100% 0)}
+#hn27 .ck{cursor:pointer;-webkit-tap-highlight-color:transparent}#hn27 .ck:focus-visible{outline:3px solid #e0782f;outline-offset:3px}
+#hn27 .ag .sh{animation:hns .3s ease-in-out both}
 #hn27 .go .vf{animation:hnv 1.9s ease-out both}#hn27 .go .sh{animation:hns .34s 1.5s ease-in-out both}
 @keyframes hnv{0%{opacity:0;transform:scale(1.14)}35%{opacity:1;transform:scale(1.04)}60%,76%{opacity:1;transform:scale(1)}84%,100%{opacity:0;transform:scale(1)}}
 @keyframes hns{0%{clip-path:inset(0 0 100% 0)}45%,58%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0 0)}}
@@ -64,25 +66,25 @@ var css=`#hn27{position:relative;container-type:inline-size;color:#2c2b38;backgr
 @container (max-width:520px){#hn27 .vf{background-size:22px 2px,2px 22px,22px 2px,2px 22px,22px 2px,2px 22px,22px 2px,2px 22px}}
 @media (prefers-reduced-motion:reduce){#hn27 *{animation:none!important;transition:none!important}}`;
 function L(v){return v.split("\n").map(function(s){return s?'<span class="ln">'+s+'</span>':'<span class="gp"></span>'}).join("")}
-function pic(k,w,h,a,c,sh){return '<figure><span class="pr'+(sh?" ck":"")+'"><span class="w"><img src="'+I(k)+'" width="'+w+'" height="'+h+'" alt="'+a+'"'+(k=="tea1"?"":' loading="lazy"')+'><canvas class="sn" aria-hidden="true"></canvas>'+(sh?'<span class="vf"></span><span class="sh"></span>':"")+'</span></span>'+(c?'<span class="cap">'+c+'</span>':"")+'</figure>'}
+function pic(k,w,h,a,c,sh){return '<figure><span class="pr'+(sh?' ck" role="button" tabindex="0" aria-label="찰칵, 사진 찍기':"")+'"><span class="w"><img src="'+I(k)+'" width="'+w+'" height="'+h+'" alt="'+a+'"'+(k=="tea1"?"":' loading="lazy"')+'><canvas class="sn" aria-hidden="true"></canvas>'+(sh?'<span class="vf"></span><span class="sh"></span>':"")+'</span></span>'+(c?'<span class="cap">'+c+'</span>':"")+'</figure>'}
 var ext=' target="_blank" rel="noopener"';
 var html='<div class="mb"><button type="button" class="mu">♪ 음악 켜기</button></div>'
 +'<section class="s t1"><div class="nt"><p>'+L(PRO)+'</p></div><div class="hd"><small>겨울 이야기 하나</small><h3 class="cj">雪中茶園</h3><p>눈 내리는 차밭에서</p></div>'
 +pic("tea1",1448,1086,"눈 덮인 장성 차밭에서 카메라를 세워 두고 내리는 눈을 두 손으로 반기는 사진가",'하늬바람님의 글 <a href="'+T+'11778850"'+ext+'>「하얀 눈꽃이 피어난 풍경 - 장성 차밭의 오후」</a>를 보고')
-+'<div class="po"><p>'+L(TEA)+'</p></div>'+pic("tea2",1448,1086,"홀로 선 나무와 눈 덮인 차밭 이랑을 카메라에 담는 사진가의 뒷모습","",1)+'</section>'
++'<div class="po"><p>'+L(TEA)+'</p></div>'+pic("tea2",1448,1086,"홀로 선 나무와 눈 덮인 차밭 이랑을 카메라에 담는 사진가의 뒷모습","그림을 누르면 찰칵, 사진이 찍힙니다.",1)+'</section>'
 +'<section class="hall"><div class="w"><img src="'+I("hall")+'" width="1448" height="1086" loading="lazy" alt="「하늬바람의 겨울 이야기」 전시실에서 사진 네 점을 올려다보는 아홉 친구들"><a class="all" href="'+T+'"'+ext+' aria-label="하늬바람님의 블로그 tour of wind"></a>'
 +F.map(function(f){return '<a class="f" style="left:'+f[1]+'%;width:'+f[2]+'%" href="'+T+f[0]+'"'+ext+' title="'+f[3]+'" aria-label="'+f[3]+'"></a>'}).join("")
 +'</div><div class="door">액자를 누르면 그 사진의 이야기로 들어갑니다.<br>그림 속 사진 · 하늬바람<br><a class="b" href="'+T+'"'+ext+'>하늬바람님의 사진 이야기 보러 가기</a></div></section>'
 +'<section class="s t2"><div class="nt"><p>'+L(BR)+'</p></div><div class="hd"><small>겨울 이야기 둘</small><h3>마음의 풍년</h3></div>'
 +pic("gam1",1672,941,"눈 내리는 감밭에서 감을 따는 아홉 친구들과 감을 건네는 농부, 감을 받아 든 사진가",'하늬바람님의 글 <a href="'+T+'11778847"'+ext+'>「하얀 눈 속에서 피어난 주황빛 그림 - 겨울 감밭 설경」</a>을 보고')
-+'<div class="po"><p>'+L(G1)+'</p></div>'+pic("gam2",1671,941,"감으로 장식한 눈사람을 만드는 아이들을 찍는 사진가","",1)
++'<div class="po"><p>'+L(G1)+'</p></div>'+pic("gam2",1671,941,"감으로 장식한 눈사람을 만드는 아이들을 찍는 사진가","그림을 누르면 찰칵, 사진이 찍힙니다.",1)
 +'<div class="po"><p>'+L(G2)+'</p></div><div class="end"><p class="a ln">하늬바람님,<br>새해에는 행복도 풍년이시기를.</p><p class="g">— MJ, 2026년 세모(歲暮)</p></div></section>';
 var R=document.getElementById("hn27");if(!R){R=document.createElement("div");R.id="hn27";me.parentNode.insertBefore(R,me)}R.removeAttribute("style");
 ["family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script","family=Yuji+Boku&text="+encodeURIComponent("雪中茶園")].forEach(function(q){var f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?"+q+"&display=swap";document.head.appendChild(f)});
 var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);R.innerHTML=html;
 if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
 var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.remove("w0");io.unobserve(x.target)}})},{rootMargin:"0px 0px -12% 0px"});R.querySelectorAll(".ln").forEach(function(e){e.classList.add("w0");io.observe(e)});
-var i2=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var m=x.target.querySelector("img"),g=function(){x.target.classList.add("go")};m.complete?g():m.addEventListener("load",g,{once:true});i2.unobserve(x.target)}})},{threshold:.55});R.querySelectorAll(".ck").forEach(function(e){i2.observe(e)})}
+var i2=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var m=x.target.querySelector("img"),g=function(){x.target.classList.add("go");if(on)click(1.56)};m.complete?g():m.addEventListener("load",g,{once:true});i2.unobserve(x.target)}})},{threshold:.55});R.querySelectorAll(".ck").forEach(function(e){i2.observe(e)})}
 /* 눈 — 설경 그림 네 장 안에서만, 화면에 보일 때만 내린다 */
 if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
 var fk=document.createElement("canvas");fk.width=fk.height=32;(function(){var c=fk.getContext("2d"),g=c.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.45,"rgba(255,255,255,.85)");g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(0,0,32,32)})();
@@ -90,11 +92,20 @@ var SN=[].map.call(R.querySelectorAll(".sn"),function(c){return{c:c,x:c.getConte
 var fit=function(o){var w=o.c.clientWidth,h=o.c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);if(!w||!h||(w==o.w&&h==o.h))return;o.w=w;o.h=h;o.c.width=w*d;o.c.height=h*d;o.x.setTransform(d,0,0,d,0,0);var n=Math.round(Math.max(26,Math.min(64,w*h/6200)));o.f=[];for(var i=0;i<n;i++){var z=Math.random();z=z*z;o.f.push({x:Math.random()*w,y:Math.random()*h,r:(1.5+z*3.6)*(w<480?.8:1),v:13+z*25,a:.55+z*.4,p:Math.random()*6.3,q:.35+Math.random()*.5,k:5+z*9})}};
 var step=function(t){run=0;var dt=Math.min(.05,(t-last)/1000||0),any=false;last=t;SN.forEach(function(o){if(!o.on)return;any=true;fit(o);var x=o.x;x.clearRect(0,0,o.w,o.h);o.f.forEach(function(e){e.y+=e.v*dt;e.x+=(3.5+Math.cos(t/1000*e.q+e.p)*e.k)*dt;if(e.y>o.h+8){e.y=-8;e.x=Math.random()*o.w}if(e.x>o.w+8)e.x=-8;if(e.x<-8)e.x=o.w+8;x.globalAlpha=e.a;x.drawImage(fk,e.x-e.r,e.y-e.r,e.r*2,e.r*2)})});if(any)run=requestAnimationFrame(step)};
 var i3=new IntersectionObserver(function(e){e.forEach(function(x){SN.forEach(function(o){if(o.c===x.target)o.on=x.isIntersecting})});if(!run)run=requestAnimationFrame(step)});SN.forEach(function(o){i3.observe(o.c)})}
+/* 찰칵 소리 — 파일 없이 그때그때 만든다. 거울이 올라가는 '찰', 셔터가 닫히는 '칵' */
+var ac=null;function snd(c,t){var o=c.createGain();o.gain.value=.9;o.connect(c.destination);
+var hit=function(at,fq,q,g,d){var n=Math.ceil(c.sampleRate*d*5),b=c.createBuffer(1,n,c.sampleRate),y=b.getChannelData(0),i;for(i=0;i<n;i++)y[i]=(Math.random()*2-1)*Math.exp(-i/c.sampleRate/d);var u=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();u.buffer=b;f.type="bandpass";f.frequency.value=fq;f.Q.value=q;v.gain.value=g;u.connect(f);f.connect(v);v.connect(o);u.start(at)};
+var th=function(at,fq,g,d){var u=c.createOscillator(),v=c.createGain();u.frequency.setValueAtTime(fq,at);u.frequency.exponentialRampToValueAtTime(fq*.55,at+d*3);v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(g,at+.002);v.gain.exponentialRampToValueAtTime(.0005,at+d*5);u.connect(v);v.connect(o);u.start(at);u.stop(at+d*5+.02)};
+hit(t,2600,.8,.62,.009);hit(t,5600,1.1,.3,.005);th(t,210,.2,.012);hit(t+.022,3900,2,.16,.006);
+hit(t+.105,3300,.8,.85,.011);hit(t+.105,6800,1,.34,.006);th(t+.105,165,.3,.016);hit(t+.128,2400,2,.2,.012)}
+function wake(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=ac||new A();if(ac.state!="running")ac.resume();return ac}
+function click(w){var c=wake();if(c)try{snd(c,c.currentTime+w)}catch(e){}}
+R.querySelectorAll(".ck").forEach(function(e){var z=function(){e.classList.remove("go","ag");void e.offsetWidth;e.classList.add("ag");click(.03)};e.addEventListener("click",z);e.addEventListener("keydown",function(k){if(k.key=="Enter"||k.key==" "){k.preventDefault();z()}})});
 /* 음악 */
 var w=R.querySelector(".mu"),b=document.createElement("button"),a=new Audio(),on=false,tm=0;b.id="hn27-bgm";b.type="button";document.body.appendChild(b);a.preload="metadata";a.loop=true;a.src=B+"bgm.mp3?"+V;
 function lab(){[w,b].forEach(function(e){e.textContent=on?"♪ 음악 끄기":"♪ 음악 켜기";e.setAttribute("aria-pressed",on)})}
 function fade(){clearInterval(tm);tm=setInterval(function(){var t=on?.8:0,o=a.volume,d=t-o;if(Math.abs(d)>.03){a.volume=Math.max(0,Math.min(1,o+Math.sign(d)*.03));if(a.volume!==o)return}if(!on)a.pause();clearInterval(tm)},50)}
-w.onclick=b.onclick=function(){on=!on;if(on){if(a.paused)a.volume=0;var p=a.play();if(p)p.catch(function(){on=false;lab()})}lab();fade()};lab();
+w.onclick=b.onclick=function(){on=!on;if(on)wake();if(on){if(a.paused)a.volume=0;var p=a.play();if(p)p.catch(function(){on=false;lab()})}lab();fade()};lab();
 a.addEventListener("play",function(){if("mediaSession" in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:"하늬바람의 겨울 이야기",artist:"MC 음악팀",album:"MJ Coffee Science"})});
 var q=0;function vis(){q=0;var t=w.getBoundingClientRect(),r=R.getBoundingClientRect();b.classList.toggle("show",(t.bottom<=0&&r.bottom>0)||(on&&!(t.bottom>0&&t.top<innerHeight)));b.style.left=Math.max(14,r.left-b.offsetWidth-18)+"px"}
 ["scroll","resize"].forEach(function(t){addEventListener(t,function(){if(!q)q=requestAnimationFrame(vis)},{passive:true})});
